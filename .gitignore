@@ -1,0 +1,11 @@
+node_modules/
+www/
+ios/App/Pods/
+ios/App/App/public/
+ios/App/build/
+*.xcworkspace/xcuserdata/
+.DS_Store
+# 秘密情報はリポジトリに入れない（CI シークレットから都度配置する）
+*.p8
+*.p12
+*.mobileprovision
