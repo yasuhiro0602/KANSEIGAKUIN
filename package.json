@@ -8,15 +8,14 @@
     "sync": "bash sync-www.sh && npx cap sync ios"
   },
   "dependencies": {
-    "@capacitor-firebase/authentication": "^7.5.0",
-    "@capacitor/core": "^7.6.11",
-    "@capacitor/ios": "^7.6.11",
-    "@capacitor/local-notifications": "^7.0.7",
-    "@capacitor/splash-screen": "^7.0.5",
-    "firebase": "^11.10.0"
+    "@capacitor-firebase/authentication": "^8.7.0",
+    "@capacitor/core": "^8.6.3",
+    "@capacitor/ios": "^8.6.3",
+    "@capacitor/local-notifications": "^8.3.1",
+    "@capacitor/splash-screen": "^8.0.2"
   },
   "devDependencies": {
-    "@capacitor/cli": "^7.6.11",
+    "@capacitor/cli": "^8.6.3",
     "typescript": "^5.9.3"
   }
 }

@@ -31,17 +31,13 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Sync web assets (master11) and Capacitor
+      - name: Sync web assets (master16) and Capacitor
         run: |
           bash sync-www.sh
           npx cap sync ios
 
       - name: Native prerequisites (flight checklist gate)
         run: bash check-native-prereqs.sh
-
-      - name: Install Pods
-        working-directory: ios/App
-        run: pod install
 
       - name: Import signing certificate
         env:
@@ -71,7 +67,7 @@ jobs:
         working-directory: ios/App
         run: |
           xcodebuild archive \
-            -workspace App.xcworkspace \
+            -project App.xcodeproj \
             -scheme App \
             -configuration Release \
             -archivePath $RUNNER_TEMP/App.xcarchive \

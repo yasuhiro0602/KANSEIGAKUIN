@@ -1,0 +1,5 @@
+/* InfoPlist.strings — permission dialog text (ja) */
+"CFBundleDisplayName" = "関学生のミカタ";
+"NSLocationWhenInUseUsageDescription" = "キャンパスにいるかを確認して、出欠を自動で記録するために位置情報を使います。座標は端末の外に送信されず、保存もされません。";
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "アプリを閉じている間もキャンパスへの入域を検知して出欠を自動で記録するために、位置情報の常時許可を使います。常時追跡はせず、キャンパスに入ったときだけ確認します。座標は端末の外に送信されず、保存もされません。";
+"NSCameraUsageDescription" = "友だち追加のQRコードを読み取るためにカメラを使用します。";

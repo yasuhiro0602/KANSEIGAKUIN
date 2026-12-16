@@ -1,0 +1,5 @@
+/* InfoPlist.strings — permission dialog text (en) */
+"CFBundleDisplayName" = "関学生のミカタ";
+"NSLocationWhenInUseUsageDescription" = "Your location is used to check whether you are on campus and to record attendance automatically. Your coordinates are never sent outside your device or stored.";
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "Always access to your location is used to detect when you enter the campus and record attendance automatically, even while the app is closed. You are not tracked continuously; your location is only checked when you enter the campus. Your coordinates are never sent outside your device or stored.";
+"NSCameraUsageDescription" = "The camera is used to scan QR codes for adding friends.";

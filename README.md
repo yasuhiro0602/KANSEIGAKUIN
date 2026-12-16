@@ -130,8 +130,10 @@ REVERSED_CLIENT_ID を追加し、pbxproj にも登録済み。
   - `App/App/App.entitlements`（Sign in with Apple。pbxproj に
     CODE_SIGN_ENTITLEMENTS 設定済み）
   - AppIcon（正式アイコン候補C 1024）/ Splash（時計台イラスト 2732）
-  - Podfile には SplashScreen / LocalNotifications /
-    FirebaseAuthentication（@capacitor-firebase/authentication 7.5）を配線済み。
+  - 依存は SPM（`App/CapApp-SPM/Package.swift`、cap sync が再生成）に
+    SplashScreen / LocalNotifications / FirebaseAuthentication
+    （@capacitor-firebase/authentication 8.7）を配線済み。v8 では
+    GoogleSignIn が標準で含まれる（CocoaPods 時代の Lite 問題は消滅）。
     PushNotifications は入れていない（プッシュ全廃の方針どおり）
 - `check-native-prereqs.sh` — ビルド前の前提ゲート（下記）
 - `.github/workflows/build-ios.yml` — macOS ランナーでの
@@ -182,10 +184,10 @@ REVERSED_CLIENT_ID を追加し、pbxproj にも登録済み。
 
 ```sh
 npm ci
-bash sync-www.sh          # ../master14 → www/
+bash sync-www.sh          # master16（repo 同梱）→ www/
 npx cap sync ios
 bash check-native-prereqs.sh
-cd ios/App && pod install && open App.xcworkspace
+open ios/App/App.xcodeproj
 ```
 
 GitHub へ push する場合（康裕の運用）: このフォルダの中身一式を

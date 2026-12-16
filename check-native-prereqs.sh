@@ -57,11 +57,16 @@ grep -q "CampusFencePlugin.swift" ios/App/App.xcodeproj/project.pbxproj \
 if sed 's://.*$::' capacitor.config.ts | grep -A3 "CapacitorHttp" | grep -q "enabled: *true"; then
   err "CapacitorHttp が有効化されています（ログイン破壊のため禁止）"
 fi
-# Google サインインは認証プラグインの 'Google' サブスペックが必須。
-# 無いと Lite 構成になり、Google ボタンが無反応になる（2026-12-16 実機）。
-# cap sync の後に実行されるため、Podfile から行が消えていたらここで止める。
-grep -q "CapacitorFirebaseAuthentication/Google" ios/App/Podfile \
-  || err "Podfile に CapacitorFirebaseAuthentication/Google サブスペックがありません（Googleログインが無反応になります）"
+# SPM 構成（Capacitor 8 / 上智と同世代）であることの確認。
+# CocoaPods 構成（Podfile 有り）への後退と、CapApp-SPM から認証
+# プラグインが落ちる事故をここで止める。認証プラグイン v8 は SPM では
+# GoogleSignIn を標準で含むため、CocoaPods 時代の 'Google' サブスペック
+# 検査は不要（2026-12-16 master22 で置き換え）。
+if [ -f "ios/App/Podfile" ]; then
+  err "ios/App/Podfile があります（SPM 構成のはず。CocoaPods への後退は禁止）"
+fi
+grep -q "CapacitorFirebaseAuthentication" ios/App/CapApp-SPM/Package.swift \
+  || err "CapApp-SPM/Package.swift に CapacitorFirebaseAuthentication がありません（cap sync で再生成してください）"
 
 if [ "${fail}" -ne 0 ]; then
   echo "check-native-prereqs: FAILED" >&2
