@@ -59,7 +59,12 @@ public class CampusFencePlugin: CAPPlugin, CAPBridgedPlugin, CLLocationManagerDe
     private let regionsKey = "CampusFence.regions.v1"
     private let pendingKey = "CampusFence.pendingFixes.v1"
     private let lastEntryKey = "CampusFence.lastEntry.v1"
-    private let maxPending = 100
+    /// 保留キューの上限（master17 で 100 → 500）。入域・退域・証跡は
+    /// 同じキューを共用し、判定の遡及範囲は Web 側で15日ある。上限が
+    /// 小さいと、アプリを開かない日が続いただけで未判定の入退域が
+    /// removeFirst で落ちる。証跡側は SLC 範囲外証跡の間引き
+    /// （shouldStoreOutsideEvidence）と合わせて圧迫を抑える。
+    private let maxPending = 500
 
     private var manager: CLLocationManager?
     /// ワンショット要求（requestCurrentFix）の待ち行列。測位結果で全件解決する。
@@ -294,6 +299,33 @@ public class CampusFencePlugin: CAPPlugin, CAPBridgedPlugin, CLLocationManagerDe
         if let source = source { ev["source"] = source }
         storePendingFix(ev)
         notifyListeners("fenceExit", data: ev)
+        // 退域が確定したら入域デデュープ窓を解除する（master17）。
+        // 退域→再入域が10分以内に起きても、再入域は本物の境界遷移で
+        // あり、窓で潰すと滞在が「退域で確定」したままになり、開始
+        // 時刻に実際は戻っていた授業が欠席に誤判定される。
+        let ud = UserDefaults.standard
+        var lastMap = (ud.dictionary(forKey: lastEntryKey) as? [String: Double]) ?? [:]
+        if lastMap.removeValue(forKey: id) != nil {
+            ud.set(lastMap, forKey: lastEntryKey)
+        }
+    }
+
+    /// SLC 由来の範囲外証跡を保留キューへ残すかの間引き（master17）。
+    /// 範囲外証跡は「その時刻にキャンパス外にいた」材料だが、欠席判定
+    /// が使うのは開始時刻より前で最後の証跡だけであり、密に積んでも
+    /// 判定は変わらない。無制限に積むと保留キューの上限を圧迫し、
+    /// 未判定の入退域が押し出されるため、最後尾が30分以内の範囲外
+    /// 証跡なら追加しない。
+    private func shouldStoreOutsideEvidence(at date: Date) -> Bool {
+        let arr = (UserDefaults.standard.array(forKey: pendingKey) as? [[String: Any]]) ?? []
+        if let last = arr.last,
+           (last["type"] as? String) == "evidence",
+           (last["inside"] as? Bool) == false,
+           let ts = (last["timestamp"] as? NSNumber)?.doubleValue,
+           date.timeIntervalSince1970 * 1000.0 - ts < 30 * 60 * 1000 {
+            return false
+        }
+        return true
     }
 
     /// CLMonitor 経由の退域（unsatisfied 遷移）。滞在区間の確定に使う。
@@ -542,15 +574,19 @@ public class CampusFencePlugin: CAPPlugin, CAPBridgedPlugin, CLLocationManagerDe
             }
         }
         if !consumed, fenceContaining(loc.coordinate) == nil,
-           Date().timeIntervalSince(loc.timestamp) < 300 {
+           Date().timeIntervalSince(loc.timestamp) < 300,
+           shouldStoreOutsideEvidence(at: loc.timestamp) {
             // SLC で届いた範囲外の測位は、入域ではないが「その時刻に
             // キャンパス外にいた」証跡として Web 側の欠席判定の材料に
             // なるため、証跡アイテムとして保留へ残す（座標は判定材料で、
-            // 出席の自動記録には使われない）。
+            // 出席の自動記録には使われない）。時刻は配信時刻ではなく
+            // 測位そのものの時刻を使う（master17。鮮度チェックで最大
+            // 5分のずれは許容済みだが、開始時刻の前後を取り違えない
+            // ため実測時刻を正とする）。
             var ev: [String: Any] = [
                 "type": "evidence",
                 "inside": false,
-                "timestamp": now.timeIntervalSince1970 * 1000.0,
+                "timestamp": loc.timestamp.timeIntervalSince1970 * 1000.0,
                 "latitude": loc.coordinate.latitude,
                 "longitude": loc.coordinate.longitude,
                 "source": "slc",
@@ -563,9 +599,10 @@ public class CampusFencePlugin: CAPPlugin, CAPBridgedPlugin, CLLocationManagerDe
             // 状態から起こされて届いた可能性が高い。フェンス内なら入域
             // イベントとして既存の保留経路に乗せる（発生源 source: "slc"）。
             // 通常の入域（didEnterRegion）と重なった場合は
-            // shouldRecordEntry の10分窓で二重化を抑える。
-            if shouldRecordEntry(id: fenceId, at: now) {
-                var fix = fixDict(from: loc, timestamp: now, fenceId: fenceId)
+            // shouldRecordEntry の10分窓で二重化を抑える。滞在の開始
+            // 時刻は測位そのものの時刻（master17）。
+            if shouldRecordEntry(id: fenceId, at: loc.timestamp) {
+                var fix = fixDict(from: loc, timestamp: loc.timestamp, fenceId: fenceId)
                 fix["type"] = "enter"
                 fix["source"] = "slc"
                 storePendingFix(fix)
