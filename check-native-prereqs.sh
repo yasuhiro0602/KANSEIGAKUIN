@@ -57,6 +57,11 @@ grep -q "CampusFencePlugin.swift" ios/App/App.xcodeproj/project.pbxproj \
 if sed 's://.*$::' capacitor.config.ts | grep -A3 "CapacitorHttp" | grep -q "enabled: *true"; then
   err "CapacitorHttp が有効化されています（ログイン破壊のため禁止）"
 fi
+# Google サインインは認証プラグインの 'Google' サブスペックが必須。
+# 無いと Lite 構成になり、Google ボタンが無反応になる（2026-12-16 実機）。
+# cap sync の後に実行されるため、Podfile から行が消えていたらここで止める。
+grep -q "CapacitorFirebaseAuthentication/Google" ios/App/Podfile \
+  || err "Podfile に CapacitorFirebaseAuthentication/Google サブスペックがありません（Googleログインが無反応になります）"
 
 if [ "${fail}" -ne 0 ]; then
   echo "check-native-prereqs: FAILED" >&2

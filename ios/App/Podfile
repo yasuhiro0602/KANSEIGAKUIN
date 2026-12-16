@@ -18,7 +18,14 @@ end
 
 target 'App' do
   capacitor_pods
-  # Add your Pods here
+  # @capacitor-firebase/authentication (v7) は Google サインインが
+  # 'Google' サブスペック側にあり、デフォルトの 'Lite' では
+  # RGCFA_INCLUDE_GOOGLE が定義されず GoogleSignIn もリンクされない。
+  # その状態ではプラグインの Google ハンドラ全体が空になり、ボタンを
+  # 押しても画面もエラーも出ず無反応になる（2026-12-16 実機で確認）。
+  # capacitor_pods の外に置くのは、cap sync が capacitor_pods の中身を
+  # 再生成してもこの行が消えないようにするため。
+  pod 'CapacitorFirebaseAuthentication/Google', :path => '../../node_modules/@capacitor-firebase/authentication'
 end
 
 post_install do |installer|
