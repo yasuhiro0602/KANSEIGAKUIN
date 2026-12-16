@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# 関学生のミカタ: Web アセット（../master14）を Capacitor の www/ へ同期する。
+# 関学生のミカタ: Web アセット（リポジトリ内の master16/）を Capacitor の www/ へ同期する。
 # MIKATA flight checklist A3: index.html が読み込む全ファイルをコピーする。
 # コピー除外は sw.js と manifest.webmanifest のみ（Capacitor では不使用）。
 # 対象ファイルが1つでも欠けたら即停止する（黙って欠けたままビルドしない）。
 set -euo pipefail
 cd "$(dirname "$0")"
-SRC="../master14"
+SRC="master16"
 DST="www"
 
 FILES=(
