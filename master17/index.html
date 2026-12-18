@@ -4431,7 +4431,7 @@ html.app-standalone body{ overscroll-behavior:none; -webkit-touch-callout:none; 
               <div class="rev-gate-t">口コミはログインすると見られます</div>
               <p class="rev-gate-p">他の学生が書いた授業の口コミを見るには、<span style="white-space:nowrap">ログイン</span>が必要です。</p>
               <div class="rev-gate-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>ログインは約5秒で終わります</div>
-              <button class="rev-gate-btn" id="rev-gate-btn" type="button"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.9-.1-1.5-.3-2.2H12v4.3h6.5c-.1 1.1-.8 2.7-2.4 3.8l3.7 2.9c2.3-2.1 3.7-5.2 3.7-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 5.9-1.1 7.9-2.9l-3.7-2.9c-1 .7-2.4 1.2-4.2 1.2-3.2 0-5.9-2.1-6.8-5.1L1.3 17.2C3.3 21.2 7.3 24 12 24z"/><path fill="#FBBC05" d="M5.2 14.3c-.2-.7-.4-1.5-.4-2.3s.1-1.6.4-2.3L1.3 6.8C.5 8.4 0 10.1 0 12s.5 3.6 1.3 5.2l3.9-2.9z"/><path fill="#EA4335" d="M12 4.7c1.8 0 3 .8 3.7 1.4l3.3-3.2C17.9 1.1 15.2 0 12 0 7.3 0 3.3 2.8 1.3 6.8l3.9 2.9c.9-2.9 3.6-5 6.8-5z"/></svg>Googleでログイン</button><p style="margin-top:10px;text-align:center;font-size:12px;line-height:1.7;color:#8a8a95">本アプリは非公式サービスです。大学およびその関係機関とは関係ありません。</p><p style="margin-top:10px;text-align:center;font-size:12px;line-height:1.7;color:#8a8a95">ログインすると、<a href="terms.html" style="color:#8a8a95;text-decoration:underline">利用規約</a>および<a href="privacy.html" style="color:#8a8a95;text-decoration:underline">プライバシーポリシー</a>に同意したものとみなします</p>
+              <button class="rev-gate-btn" id="rev-gate-btn" type="button"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.9-.1-1.5-.3-2.2H12v4.3h6.5c-.1 1.1-.8 2.7-2.4 3.8l3.7 2.9c2.3-2.1 3.7-5.2 3.7-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 5.9-1.1 7.9-2.9l-3.7-2.9c-1 .7-2.4 1.2-4.2 1.2-3.2 0-5.9-2.1-6.8-5.1L1.3 17.2C3.3 21.2 7.3 24 12 24z"/><path fill="#FBBC05" d="M5.2 14.3c-.2-.7-.4-1.5-.4-2.3s.1-1.6.4-2.3L1.3 6.8C.5 8.4 0 10.1 0 12s.5 3.6 1.3 5.2l3.9-2.9z"/><path fill="#EA4335" d="M12 4.7c1.8 0 3 .8 3.7 1.4l3.3-3.2C17.9 1.1 15.2 0 12 0 7.3 0 3.3 2.8 1.3 6.8l3.9 2.9c.9-2.9 3.6-5 6.8-5z"/></svg>Googleでログイン</button><p style="margin-top:10px;text-align:center;font-size:12px;line-height:1.7;color:#8a8a95">ログインすると、<a href="terms.html" style="color:#8a8a95;text-decoration:underline">利用規約</a>および<a href="privacy.html" style="color:#8a8a95;text-decoration:underline">プライバシーポリシー</a>に同意したものとみなします</p>
             </div>
             <div class="rev-wrap">
               <div class="rev-head"><span>関西学院大学の授業評価・口コミ</span><span class="tk2-count">授業評価数 <b id="rev-total-num">0</b>件</span></div>
@@ -5265,18 +5265,12 @@ html.app-standalone body{ overscroll-behavior:none; -webkit-touch-callout:none; 
           <div class="screen view" id="view-map">
             <div class="appbar"><button class="abar-btn btn-menu" type="button" aria-label="メニューを開く" aria-expanded="false"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg></button><div class="sem-pill map-pill"><span class="map-pill-title">マップ</span></div></div>
             <div class="acard">
-              <h3>現在地</h3>
-              <p class="map-me-status" id="tabmap-me-status" aria-live="polite">位置情報はまだ取得していません。</p>
-              <p class="src-note">マップを開いたときに現在地を確認します（出欠の自動記録とは別で、座標は保存・送信しません）。屋内などではおおよその位置になることがあります。</p>
-              <div id="tabmap-loc-set" hidden>
-                <p class="src-note">位置情報の許可を確認してください。</p>
-                <button type="button" class="loc-set-btn" id="tabmap-loc-set-btn">設定を開く</button>
+              <h3>場所検索</h3>
+              <div class="kw-room-row">
+                <input id="kw-room-q" type="text" placeholder="教室・建物名（例：G-301、4別-202）" aria-label="教室・建物名で探す" />
+                <button type="button" id="kw-room-go">探す</button>
               </div>
-              <div id="tabmap-loc-upgrade" hidden>
-                <p class="src-note">アプリを閉じている間の出席自動記録には、位置情報の「常に許可」が必要です。許可は端末の設定でいつでも変更できます。</p>
-                <button type="button" class="loc-set-btn" id="tabmap-loc-upgrade-btn">常に許可に変更する</button>
-                <button type="button" class="loc-set-btn" id="tabmap-loc-upgrade-dismiss">今はしない</button>
-              </div>
+              <p class="src-note" id="kw-room-status" aria-live="polite"></p>
             </div>
             <div class="acard">
               <h3>キャンパス</h3>
@@ -5287,16 +5281,27 @@ html.app-standalone body{ overscroll-behavior:none; -webkit-touch-callout:none; 
                 <button type="button" data-kwcampus="大阪梅田" aria-pressed="false">大阪梅田</button>
               </div>
               <p id="kw-campus-note" style="font-size:13.5px;line-height:1.7;margin:0 0 10px"></p>
-              <div id="kw-map-svg"></div>
-              <p class="kw-map-sel" id="kw-map-sel"></p>
-              <div class="kw-room-row">
-                <input id="kw-room-q" type="text" placeholder="教室・建物名（例：G-301、4別-202）" aria-label="教室・建物名で探す" />
-                <button type="button" id="kw-room-go">探す</button>
+              <!-- ===== MAP VISUAL：差し替えポイント =====
+                   地図の見た目はこの #kw-map-visual の中身だけに閉じている。
+                   良い画像へ差し替える時は、このブロックの中身（現状は
+                   kwMapSvg() が生成する SVG）を置き換えること。検索・
+                   建物一覧・設定ボタンはこのブロックの外にある。 -->
+              <div id="kw-map-visual">
+                <div id="kw-map-svg"></div>
               </div>
-              <p class="src-note" id="kw-room-status" aria-live="polite"></p>
+              <!-- ===== /MAP VISUAL ===== -->
+              <div id="tabmap-loc-set" hidden>
+                <p class="src-note">位置情報の許可を確認してください。</p>
+                <button type="button" class="loc-set-btn" id="tabmap-loc-set-btn">設定を開く</button>
+              </div>
+              <div id="tabmap-loc-upgrade" hidden>
+                <p class="src-note">アプリを閉じている間の出席自動記録には、位置情報の「常に許可」が必要です。許可は端末の設定でいつでも変更できます。</p>
+                <button type="button" class="loc-set-btn" id="tabmap-loc-upgrade-btn">常に許可に変更する</button>
+                <button type="button" class="loc-set-btn" id="tabmap-loc-upgrade-dismiss">今はしない</button>
+              </div>
+              <p class="kw-map-sel" id="kw-map-sel"></p>
               <div class="kw-map-list" id="kw-map-list" aria-label="建物一覧"></div>
               <div id="kw-map-links" style="margin-top:12px"></div>
-              <p class="src-note" style="margin-top:10px">建物一覧・住所は関西学院大学公式キャンパスマップ／アクセス案内、建物の形・位置は OpenStreetMap（© OpenStreetMap contributors）に基づく略図です。公式マップの配置との照合で特定した建物と、位置ピン未対応の施設はその旨を表示します。正確な案内は公式マップで確認してください。</p>
             </div>
           </div>
 
@@ -6591,7 +6596,7 @@ html.app-standalone body{ overscroll-behavior:none; -webkit-touch-callout:none; 
                   <button type="button" class="profile-edit-btn" id="btn-google-login"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.9-.1-1.5-.3-2.2H12v4.3h6.5c-.1 1.1-.8 2.7-2.4 3.8l3.7 2.9c2.3-2.1 3.7-5.2 3.7-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 5.9-1.1 7.9-2.9l-3.7-2.9c-1 .7-2.4 1.2-4.2 1.2-3.2 0-5.9-2.1-6.8-5.1L1.3 17.2C3.3 21.2 7.3 24 12 24z"/><path fill="#FBBC05" d="M5.2 14.3c-.2-.7-.4-1.5-.4-2.3s.1-1.6.4-2.3L1.3 6.8C.5 8.4 0 10.1 0 12s.5 3.6 1.3 5.2l3.9-2.9z"/><path fill="#EA4335" d="M12 4.7c1.8 0 3 .8 3.7 1.4l3.3-3.2C17.9 1.1 15.2 0 12 0 7.3 0 3.3 2.8 1.3 6.8l3.9 2.9c.9-2.9 3.6-5 6.8-5z"/></svg>Googleでログイン</button>
                   <button type="button" class="fb-apple-btn" id="btn-apple-login"><svg viewBox="0 0 384 512" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z"/></svg>Appleでサインイン</button>
                 </div>
-                <p class="fb-acct-status" id="fb-login-status" role="status"></p><p style="margin-top:10px;font-size:12px;line-height:1.7;color:#8a8a95">本アプリは非公式サービスです。大学およびその関係機関とは関係ありません。</p><p style="margin-top:10px;font-size:12px;line-height:1.7;color:#8a8a95">ログインすると、<a href="terms.html" style="color:#8a8a95;text-decoration:underline">利用規約</a>および<a href="privacy.html" style="color:#8a8a95;text-decoration:underline">プライバシーポリシー</a>に同意したものとみなします</p>
+                <p class="fb-acct-status" id="fb-login-status" role="status"></p><p style="margin-top:10px;font-size:12px;line-height:1.7;color:#8a8a95">ログインすると、<a href="terms.html" style="color:#8a8a95;text-decoration:underline">利用規約</a>および<a href="privacy.html" style="color:#8a8a95;text-decoration:underline">プライバシーポリシー</a>に同意したものとみなします</p>
               </div>
               <div id="fb-logged-in" hidden>
                 <div class="fb-acct-row">
@@ -6647,7 +6652,7 @@ html.app-standalone body{ overscroll-behavior:none; -webkit-touch-callout:none; 
               <button type="button" class="fb-logout-btn" id="btn-logout">ログアウト</button>
               <button type="button" class="fb-delete-btn" id="btn-acct-delete">アカウントを削除</button>
             </div>
-            <p style="margin:18px 8px 0;font-size:12px;line-height:1.7;color:#8a8a95;text-align:center">本アプリは、時間割・出欠・課題の管理と科目情報の閲覧ができる非公式サービスです。大学およびその関係機関とは関係ありません。履修登録など正式な手続きは大学の公式システムで行ってください。</p>
+            
             <div style="text-align:center;padding:20px 0 8px;font-size:12px;color:#8a8a95"><a href="terms.html" style="color:#8a8a95;text-decoration:none">利用規約</a><span style="margin:0 10px;color:#c9c9d1">|</span><a href="privacy.html" style="color:#8a8a95;text-decoration:none">プライバシーポリシー</a></div>
             
           </div>
@@ -6697,7 +6702,7 @@ html.app-standalone body{ overscroll-behavior:none; -webkit-touch-callout:none; 
       
     </div>
 
-    <script>window.__ONDEMAND={"23107401":"autumn","23107402":"autumn","23211601":"autumn","23211602":"autumn","23212001":"spring","23212002":"autumn","23434600":"spring","23438200":"autumn","24636002":"autumn","25046012":"spring","25261002":"autumn","25343002":"spring","25346002":"spring","25347002":"autumn","25523800":"autumn","25552800":"spring","25552900":"spring","34307000":"autumn","34310000":"autumn","42950101":"spring","42950102":"autumn","42951201":"spring","42951202":"autumn","42952301":"spring","42952302":"autumn","42952401":"spring","42952402":"autumn","42952501":"spring","42952502":"autumn","42953101":"spring","42953102":"autumn","43100001":"spring","43100002":"autumn","63101000":"autumn","63106000":"spring","75061001":"spring","75061002":"autumn","75062001":"spring","75062002":"autumn","75063001":"spring","75063002":"autumn","75064001":"spring","75064002":"autumn","75065001":"spring","75065002":"autumn","75066001":"spring","75066002":"autumn","820810K7":"autumn","83136000":"autumn","83137000":"spring","93005005":"spring","93005025":"autumn","94111001":"spring","94111002":"autumn","94121003":"spring","94141001":"spring"};</script>
+    <script>window.__ONDEMAND={"21012001":"spring","21013001":"spring","22255700":"autumn","22290001":"spring","22352500":"spring","22353000":"autumn","23102201":"spring","23102202":"spring","23102203":"autumn","23102204":"autumn","23102401":"spring","23102402":"spring","23102403":"autumn","23102404":"autumn","23107401":"autumn","23107402":"autumn","23107601":"spring","23107602":"spring","23107603":"autumn","23107604":"autumn","23107801":"spring","23107802":"spring","23107803":"autumn","23107804":"autumn","23108001":"spring","23108002":"autumn","23108201":"spring","23108202":"autumn","23211601":"autumn","23211602":"autumn","23212001":"spring","23212002":"autumn","23213000":"autumn","23304000":"spring","23319000":"autumn","23321000":"spring","23340000":"autumn","23343000":"spring","23378000":"autumn","23391000":"autumn","23404000":"spring","23405000":"autumn","23418400":"autumn","23434600":"spring","23438200":"autumn","24636002":"autumn","24652102":"autumn","25046012":"spring","25261002":"autumn","25267201":"autumn","25267205":"autumn","25268201":"spring","25268205":"spring","25304102":"autumn","25331302":"spring","25343002":"spring","25346002":"spring","25347002":"autumn","25523800":"autumn","25552702":"autumn","25552800":"spring","25552900":"spring","26006301":"spring","26006302":"spring","26006601":"autumn","26006602":"autumn","28114600":"spring","28117100":"autumn","31009009":"spring","31010009":"autumn","34145000":"spring","34161000":"spring","34236400":"spring","34307000":"autumn","34310000":"autumn","34455300":"autumn","36115100":"spring","36117100":"autumn","37115100":"spring","37117100":"autumn","38115100":"spring","38117100":"autumn","42950101":"spring","42950102":"autumn","42951201":"spring","42951202":"autumn","42952301":"spring","42952302":"autumn","42952401":"spring","42952402":"autumn","42952501":"spring","42952502":"autumn","42953101":"spring","42953102":"autumn","43100001":"spring","43100002":"autumn","63101000":"autumn","63106000":"spring","75061001":"spring","75061002":"autumn","75062001":"spring","75062002":"autumn","75063001":"spring","75063002":"autumn","75064001":"spring","75064002":"autumn","75065001":"spring","75065002":"autumn","75066001":"spring","75066002":"autumn","820810K7":"autumn","83136000":"autumn","83137000":"spring","93005005":"spring","93005025":"autumn","94111001":"spring","94111002":"autumn","94121003":"both","94141001":"both"};</script>
 <!-- 起動高速化（2026-12-09 実機監査）：Sortable は元は <head> で
      パースを止めていた。tt-snap-boot より後・本体スクリプトより前の
      この位置なら、回線が遅くてもスプラッシュとスナップショットが
@@ -6802,14 +6807,25 @@ window.__loadScriptOnce = function(src){
       })();
       /* ===== オンデマンド科目（第5弾） =====
          教務システム上の曜限は通常コマとして light データに入っているが、実施は
-         曜日・時限なしのオンデマンド授業。window.__ONDEMAND（科目コード→学期、
-         rich データの「授業実施方法：オンデマンド授業」から抽出した98科目）が
-         正本。該当レコードの複製（period=8・odVirtual、曜日なし分は
+         曜日・時限なしのオンデマンド授業。判定の正本は light レコードの form
+         （シラバスの「授業実施方法」＝オンデマンドＡ型63科目＋Ｂ型56科目から
+         データ生成時に付与）。window.__ONDEMAND（科目コード→学期、通年は
+         "both"）は form を持たないレコード向けの補助で、
+         build_ondemand_map.py がシラバス原本から再生成する（119科目）。
+         該当レコードの複製（period=8・odVirtual、曜日なし分は
          月曜列に寄せる）を COURSES 末尾に足し、
          既存のオンデマンド行（courseAt(di,7) / slotText / __ttOccupied の
          period===8 分岐）にそのまま乗せる。元のレコードとカタログデータ
          （courses-light.js / courses-rich-*.js）には一切触らない。 */
-      function isOnDemandRec(c){ return !!c && (window.__ONDEMAND || {})[c.code] === c.term; }
+      function isOnDemandRec(c){
+        if (!c) return false;
+        /* 正本は light レコード自身の form（データ生成時にシラバスの
+           「授業実施方法」から付与された オンデマンドA/B）。form を持たない
+           レコード（共有スナップショット等）は __ONDEMAND で補う。 */
+        if (typeof c.form === "string" && c.form.indexOf("オンデマンド") === 0) return true;
+        var __odm = (window.__ONDEMAND || {})[c.code];
+        return __odm === c.term || __odm === "both";
+      }
       function __ensureOdClones(){
         var have = {};
         COURSES.forEach(function(c){ if (c && c.odVirtual) have[c.code + "|" + c.term + "|" + c.day + "|8"] = 1; });
@@ -8220,6 +8236,8 @@ window.__loadScriptOnce = function(src){
       }
       /* SVG略図: OSMポリゴンを北上向きに投影。選択建物はテーマ色で強調し、
          現在地が表示範囲内なら点を打つ（判定円は描かない）。 */
+      /* 地図ビジュアルの生成はこの関数の出力だけ（#kw-map-visual の中身）。
+         画像へ差し替える場合はここを置き換える。 */
       function kwMapSvg(campus, selName){
         var c = kwCampusData(campus);
         if (!c) return '<p class="src-note">マップデータを読み込んでいます…</p>';
@@ -8252,10 +8270,7 @@ window.__loadScriptOnce = function(src){
                    '<circle cx="' + x + '" cy="' + y + '" r="' + (sel ? 7 : 4.5) + '"/></g>');
           if (sel) out.push('<text x="' + x + '" y="' + (y - 12) + '" class="kw-map-pinlabel" text-anchor="middle">' + esc(bd.n) + '</text>');
         });
-        if (geoLastLat !== null && geoLastLon !== null &&
-            geoLastLat >= b[0] && geoLastLat <= b[2] && geoLastLon >= b[1] && geoLastLon <= b[3]){
-          out.push('<g class="kw-map-me"><circle cx="' + X(geoLastLon) + '" cy="' + Y(geoLastLat) + '" r="6"/></g>');
-        }
+        /* 現在地ピンは表示しない（マップタブに現在地表示は置かない仕様）。 */
         out.push('<text x="' + (W - 14) + '" y="18" class="kw-map-north" text-anchor="middle">N↑</text>');
         out.push('</svg>');
         return out.join("");
@@ -8275,8 +8290,7 @@ window.__loadScriptOnce = function(src){
         });
         var c = kwCampusData(kwCampusSel);
         var note = document.getElementById("kw-campus-note");
-        if (note) note.textContent = kwCampusSel + "キャンパス ― " + (KW_CAMPUS_NOTES[kwCampusSel] || "") +
-          (c ? " " + c.address : "");
+        if (note) note.textContent = kwCampusSel + "キャンパス ― " + (KW_CAMPUS_NOTES[kwCampusSel] || "");
         var svgBox = document.getElementById("kw-map-svg");
         if (svgBox) svgBox.innerHTML = kwMapSvg(kwCampusSel, kwMapSel);
         var selBox = document.getElementById("kw-map-sel");
@@ -9186,7 +9200,6 @@ window.__loadScriptOnce = function(src){
         PERIODS.forEach(function(p){
           if (p.n > TT_MAXP) return;
           rows.push("1fr");
-          if (p.n === 1) rows.push("18px"); /* チャペルアワー行 */
           if (p.n === 2) rows.push("18px"); /* 昼休み行 */
         });
         if (TT_SHOW_OD) rows.push("minmax(72px,.72fr)");
@@ -9220,7 +9233,6 @@ window.__loadScriptOnce = function(src){
               html += '<button type="button" class="cell empty" data-add-day="'+di+'" data-add-period="'+p.n+'" aria-label="'+DAYS[di]+p.n+'限は空いています。タップして授業を追加"></button>';
             }
           });
-          if (pi===0) html += '<div></div><div class="lunchrow">チャペルアワー 10:30–11:00</div>';
           if (pi===1) html += '<div></div><div class="lunchrow">昼休み 12:30–13:30</div>';
         });
         if (TT_SHOW_OD){
@@ -9272,7 +9284,6 @@ window.__loadScriptOnce = function(src){
         slots.forEach(function(s){
           var p = s.p, c = s.c;
           if (p.n === 2){
-            html += '<tr class="today-lunch"><td class="today-per">チャペルアワー</td><td class="today-time">10:30–11:00</td><td class="today-dur">30分</td><td><div class="today-name">—</div></td></tr>';
           }
           if (p.n === 3){
             html += '<tr class="today-lunch"><td class="today-per">昼休み</td><td class="today-time">12:30–13:30</td><td class="today-dur">60分</td><td><div class="today-name">—</div></td></tr>';
@@ -11072,8 +11083,12 @@ function __splitGrading(rows){
 
       /* ---------- calendar ---------- */
       var CAL_MONTHS = [ {y:2026,m:3}, {y:2026,m:4}, {y:2026,m:5}, {y:2026,m:6}, {y:2026,m:7}, {y:2026,m:8}, {y:2026,m:9}, {y:2026,m:10}, {y:2026,m:11}, {y:2027,m:0}, {y:2027,m:1}, {y:2027,m:2} ];
-      var calIdx = 7, calSel = "2026-11-17";
+      var calIdx = 7, calSel = null;
       function dstr(y,m,d){ return y+"-"+String(m+1).padStart(2,"0")+"-"+String(d).padStart(2,"0"); }
+      /* 「今日」は端末の現在日付（ローカル時刻。todayStr() は既存の共通関数）。
+         初期表示は今月を表示し、今日を選択済みにする。 */
+      calSel = todayStr();
+      (function(){ var t = new Date(); for (var i = 0; i < CAL_MONTHS.length; i++){ if (CAL_MONTHS[i].y === t.getFullYear() && CAL_MONTHS[i].m === t.getMonth()){ calIdx = i; break; } } })();
       /* 2026年度の分類は公式「2026年度学年暦・学事日程（学部・大学院）」と
          履修要覧2026〔ガイド・資料編〕のカレンダーで照合済み（2026-12-01 トリプルチェック）。
          補講日は春4日＋秋4日の計8日。祝日のうち授業実施日は 4/29・7/20・10/12・11/23 のみ。 */
@@ -11112,7 +11127,7 @@ function __splitGrading(rows){
           var ds = dstr(y,m,dayNum);
           var dow = new Date(y,m,dayNum).getDay();
           var cl = classify(ds,dow)[0];
-          cells.push('<button class="d c-'+cl.split(" ")[0]+(cl.indexOf("makeup")>=0?" c-makeup":"")+(dim?" dim":"")+(ds==="2026-11-17"?" today":"")+(ds===calSel?" sel":"")+'" data-ds="'+ds+'">'+dayNum+'</button>');
+          cells.push('<button class="d c-'+cl.split(" ")[0]+(cl.indexOf("makeup")>=0?" c-makeup":"")+(dim?" dim":"")+(ds===todayStr()?" today":"")+(ds===calSel?" sel":"")+'" data-ds="'+ds+'">'+dayNum+'</button>');
           if (i>=startDow+daysIn+6) break;
         }
         document.getElementById("cal-grid").innerHTML = html + cells.join("");
@@ -11123,7 +11138,7 @@ function __splitGrading(rows){
             var dow = new Date(parts[0], parts[1]-1, parts[2]).getDay();
             var info = classify(calSel, dow);
             var calDetail = document.getElementById("cal-detail");
-            calDetail.innerHTML = "<b>"+parts[0]+"年"+parts[1]+"月"+parts[2]+"日（"+"日月火水木金土"[dow]+"）</b> ― "+info[1]+(calSel==="2026-11-17"?"（今日・シナリオ日）":"");
+            calDetail.innerHTML = "<b>"+parts[0]+"年"+parts[1]+"月"+parts[2]+"日（"+"日月火水木金土"[dow]+"）</b> ― "+info[1]+(calSel===todayStr()?"（今日）":"");
             calDetail.style.display = "block";
             renderCal();
           });
@@ -11471,7 +11486,6 @@ function __splitGrading(rows){
               html += '<div class="cell empty" aria-hidden="true"></div>';
             }
           });
-          if (pi===0) html += '<div></div><div class="lunchrow">チャペルアワー 10:30–11:00</div>';
           if (pi===1) html += '<div></div><div class="lunchrow">昼休み 12:30–13:30</div>';
         });
         html += '<div class="pl pl-od"><b>オンデマ</b></div>';
@@ -12412,9 +12426,8 @@ function __splitGrading(rows){
             '<span class="tl-hlab">' + h + '時</span>' + (h < dayRangeEnd ? '<span class="tl-hline"></span>' : "") + "</div>";
         }
         html += '<div class="tl-area">';
-        /* 関学: チャペルアワー 10:30–11:00（平日）／昼休み 12:30–13:30 の帯 */
-        [[630, 660, "チャペルアワー 10:30–11:00"], [750, 810, "昼休み 12:30–13:30"]].forEach(function(band){
-          if (band[0] === 630 && daySel > 4) return;
+        /* 関学: 昼休み 12:30–13:30 の帯 */
+        [[750, 810, "昼休み 12:30–13:30"]].forEach(function(band){
           if (band[1] <= rangeStartMin || band[0] >= rangeEndMin) return;
           var bTop = minToY(band[0]), bH = Math.max(14, minToY(band[1]) - minToY(band[0]) - 2);
           html += '<div aria-hidden="true" style="position:absolute;left:2px;right:2px;top:' + bTop + 'px;height:' + bH + 'px;background:rgba(127,127,140,.10);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;letter-spacing:.06em;color:var(--app-sub)">' + band[2] + '</div>';
@@ -12923,7 +12936,6 @@ function __splitGrading(rows){
               html += '<div class="cell empty"></div>';
             }
           });
-          if (pi === 0) html += '<div></div><div class="lunchrow">チャペルアワー 10:30–11:00</div>';
           if (pi === 1) html += '<div></div><div class="lunchrow">昼休み 12:30–13:30</div>';
         });
         html += "</div>";
