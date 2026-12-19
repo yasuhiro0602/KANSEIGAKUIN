@@ -3695,15 +3695,17 @@ html[data-appearance="light"] .pd-act-del{ background:#fbe0e4; color:#93303f; }
 .kw-map-item small{ display:block; font-size:10px; font-weight:700; color:var(--app-sub); }
 .kw-map-item.on small{ color:#C9D6EA; }
 /* ===== 2026-12-19: 公式イラストマップのステージ（map-illus.js 駆動） =====
-   建物マーカーは44pxの当たり判定ボタン（中心の丸が表示）。選択中は
-   金色＋建物名ラベル。現在地ピンは投影がステージ内にあるときだけ出す。 */
+   建物マーカーは44pxの当たり判定ボタン（透明）。常時表示の円（リング）は
+   出さず、選択中だけ金色の丸＋建物名ラベルを表示する（2026-12-19 康裕指示：
+   実機で「マップ上の円いらない」）。現在地ピンは投影がステージ内に
+   あるときだけ出す。 */
 .kw-illus{ position:relative; line-height:0; border:1px solid var(--app-line); border-radius:14px; overflow:hidden; background:#fff; }
 .kw-illus img{ width:100%; height:auto; display:block; }
 .kw-illus-src{ position:absolute; right:8px; bottom:6px; font-size:10.5px; font-weight:700; line-height:1.3; color:#5A6B84; background:rgba(255,255,255,.85); padding:2px 7px; border-radius:999px; pointer-events:none; }
 .kw-mk{ position:absolute; width:44px; height:44px; margin:-22px 0 0 -22px; border:0; background:transparent; padding:0; cursor:pointer; -webkit-tap-highlight-color:transparent; }
-.kw-mk i{ position:absolute; left:50%; top:50%; width:15px; height:15px; margin:-8px 0 0 -8px; border-radius:50%; background:#fff; border:3px solid #002D72; box-sizing:border-box; display:block; }
+.kw-mk i{ position:absolute; left:50%; top:50%; width:15px; height:15px; margin:-8px 0 0 -8px; border-radius:50%; background:#fff; border:3px solid #002D72; box-sizing:border-box; display:none; }
 .kw-mk.sel{ z-index:2; }
-.kw-mk.sel i{ background:#E8B33D; width:19px; height:19px; margin:-10px 0 0 -10px; }
+.kw-mk.sel i{ display:block; background:#E8B33D; width:19px; height:19px; margin:-10px 0 0 -10px; }
 .kw-mk .kw-mk-label{ display:none; position:absolute; left:50%; bottom:calc(50% + 14px); transform:translateX(-50%); background:#002D72; color:#fff; font-size:12px; font-weight:900; line-height:1.25; padding:4px 9px; border-radius:999px; white-space:nowrap; pointer-events:none; z-index:3; }
 .kw-mk.sel .kw-mk-label{ display:block; }
 .kw-me{ position:absolute; width:18px; height:18px; margin:-9px 0 0 -9px; border-radius:50%; background:#1B7FE0; border:3px solid #fff; box-shadow:0 1px 5px rgba(0,0,0,.35); pointer-events:none; z-index:2; box-sizing:border-box; }
@@ -8229,8 +8231,9 @@ window.__loadScriptOnce = function(src){
          データは map-data.js をマップ初回表示時に遅延読込する（起動を重くしない）。
          2026-12-19: ユーザーが採用した公式イラストマップ画像をステージに
          埋め込む方式へ変更（map-illus.js、関西学院大学公式キャンパスマップ）。
-         位置が特定できなかった公式掲載施設は一覧に
-         「位置ピン未対応」と明示し、推測のピンは置かない。
+         イラスト上にマーカーを持たない建物は、マップタブの一覧に出さず、
+         教室検索・授業詳細から対象になった場合も大阪梅田と同じ
+         「マップ未対応」の扱いにする（2026-12-19 康裕指示）。推測のピンは置かない。
          現在地はマップを開いたときのオンデマンド取得のみ。座標はメモリ上
          だけに保持し保存・送信しない。出欠判定の円は表示しない。 */
       var geoLastLat = null, geoLastLon = null; /* 直近の実測（メモリのみ・保存しない） */
@@ -8340,6 +8343,13 @@ window.__loadScriptOnce = function(src){
         var m = ill.markers[name];
         if (!m) return null;
         return (typeof m[0] === "number") ? [m] : m;
+      }
+      /* その建物がマップ表示の対象かどうか。イラストマップのキャンパスでは
+         マーカーのある建物だけが対象で、マーカーの無い建物は一覧・検索・
+         授業詳細のすべてで「マップ未対応」扱いにする（2026-12-19 康裕指示）。
+         イラストの無いキャンパス（SVG略図）では従来どおり全建物が対象。 */
+      function kwHasMarker(campus, name){
+        return !kwIllus(campus) || !!kwIllusMarker(campus, name);
       }
       function kwIllusProject(ill, lon, lat){
         var pr = ill && ill.proj;
@@ -8469,7 +8479,13 @@ window.__loadScriptOnce = function(src){
         }
         var list = document.getElementById("kw-map-list");
         if (list && c){
-          list.innerHTML = c.buildings.map(function(bd){
+          var bldgs = c.buildings;
+          if (kwIllus(kwCampusSel)){
+            /* イラストマップ上にマーカーを持たない建物は一覧に出さない
+               （2026-12-19 康裕指示：ピン未対応のものは表示しない）。 */
+            bldgs = bldgs.filter(function(bd){ return !!kwIllusMarker(kwCampusSel, bd.n); });
+          }
+          list.innerHTML = bldgs.map(function(bd){
             var pinned = typeof bd.lat === "number" || !!kwIllusMarker(kwCampusSel, bd.n);
             return '<button type="button" class="kw-map-item' + (bd.n === kwMapSel ? " on" : "") +
               '" data-kwbldg="' + esc(bd.n) + '"><span>' + esc(bd.n) + '</span>' +
@@ -8497,14 +8513,22 @@ window.__loadScriptOnce = function(src){
           if (c){
             for (var i = 0; i < c.buildings.length; i++){
               if (c.buildings[i].n === q || c.buildings[i].n.indexOf(q) >= 0){
-                kwSelectBuilding(kwCampusSel, c.buildings[i].n);
-                if (st) st.textContent = c.buildings[i].n + " を表示しています。" + kwBuildingNote(c.buildings[i], kwCampusSel);
+                var hit = c.buildings[i];
+                if (!kwHasMarker(kwCampusSel, hit.n)){
+                  /* マーカーの無い建物は選択せず、未対応だけを伝える */
+                  if (st) st.textContent = hit.n + " はマップ表示に未対応です。公式マップで場所を確認してください。";
+                  return;
+                }
+                kwSelectBuilding(kwCampusSel, hit.n);
+                if (st) st.textContent = hit.n + " を表示しています。" + kwBuildingNote(hit, kwCampusSel);
                 return;
               }
             }
           }
           var r = kwRoomToBuilding(kwCampusSel, q);
-          if (r.building){
+          if (r.building && !kwHasMarker(kwCampusSel, r.building)){
+            if (st) st.textContent = "「" + q + "」は " + r.building + " ですが、マップ表示に未対応です。公式マップで場所を確認してください。";
+          } else if (r.building){
             kwSelectBuilding(kwCampusSel, r.building);
             var bd = kwFindBuilding(kwCampusSel, r.building);
             if (st) st.textContent = "「" + q + "」は " + r.building + " です。" +
@@ -9652,6 +9676,19 @@ window.__loadScriptOnce = function(src){
             if (res.kind === "unmapped") notes.push(res.reason);
           });
           if (!rooms.length) notes.push("教室が未定です");
+          if (found && !kwHasMarker(campus, found)){
+            /* イラストマップ上にマーカーを持たない建物は大阪梅田と同じ扱い：
+               ステージは開かず、未対応であることと公式リンクだけを出す。
+               マップタブの選択も切り替えない。 */
+            if (svgBox) svgBox.innerHTML = "";
+            if (info) info.innerHTML = '<span class="kw-map-selnote">' + esc(found) + 'はマップ表示に未対応です。場所は公式マップで確認してください。</span>';
+            if (links && cd){
+              links.innerHTML =
+                '<a class="task-item sys-link" href="' + cd.officialMap + '" target="_blank" rel="noopener"><span><b>公式キャンパスマップ</b> ― ' + esc(campus) + '（大学公式）</span><span class="sys-chev" aria-hidden="true">›</span></a>' +
+                '<a class="task-item sys-link" href="' + cd.access + '" target="_blank" rel="noopener"><span><b>公式アクセス案内</b> ― ' + esc(campus) + 'への行き方・所在地</span><span class="sys-chev" aria-hidden="true">›</span></a>';
+            }
+            return;
+          }
           if (svgBox) svgBox.innerHTML = kwMapSvg(campus, found);
           if (info){
             var bd = found ? kwFindBuilding(campus, found) : null;
@@ -10357,12 +10394,25 @@ function __splitGrading(rows){
         var mapChg = effChange(code, dateStrForWeekday(c.day, 0));
         var mapEffRoom = (mapChg && mapChg.type === "room") ? mapChg.newRoom : c.room;
         var roomSelf = isSelfRoom(c) && !(mapChg && mapChg.type === "room");
-        /* 大阪梅田はマップ表示に未対応のため、教室をタップ導線にせず
-           「マップ未対応」と明示する（2026-12-19）。 */
+        /* マップ表示に未対応なら、教室をタップ導線にせず「マップ未対応」と
+           明示する（2026-12-19）。未対応は次の2通り：キャンパス自体が未対応
+           （大阪梅田）、または建物がイラストマップ上にマーカーを持たない。
+           マーカーの有無は map-illus.js 読込済みのときだけここで判定し、
+           未読込時はタップ後の openCampusMap 側のガードに委ねる。 */
         var roomMapCampus = (typeof kwCampusOfFac === "function") ? kwCampusOfFac(c.fac) : null;
-        var roomFactHtml = (parseRoomToken(String(mapEffRoom).split(/[\s／]+/)[0]) && roomMapCampus !== "大阪梅田")
+        var roomMapBldg = null;
+        if (roomMapCampus && typeof kwRoomToBuilding === "function"){
+          var roomTok0 = parseRoomToken(String(mapEffRoom).split(/[\s／]+/)[0]);
+          if (roomTok0){
+            var roomRes0 = kwRoomToBuilding(roomMapCampus, roomTok0.token);
+            if (roomRes0 && roomRes0.building) roomMapBldg = roomRes0.building;
+          }
+        }
+        var roomMapNoPin = roomMapCampus === "大阪梅田" ||
+          (!!roomMapBldg && typeof kwHasMarker === "function" && !kwHasMarker(roomMapCampus, roomMapBldg));
+        var roomFactHtml = (parseRoomToken(String(mapEffRoom).split(/[\s／]+/)[0]) && !roomMapNoPin)
           ? '<button type="button" class="kf" id="room-map-btn" aria-label="教室 '+esc(mapEffRoom)+(roomSelf ? '（自己入力）' : '')+'。タップでキャンパスマップを表示"><div class="k">教室</div><div class="v">'+esc(mapEffRoom)+'</div><div class="s">'+(roomSelf ? '自己入力 ・ ' : '')+'タップでマップ <span class="room-go" aria-hidden="true">›</span></div></button>'
-          : '<div class="kf"><div class="k">教室</div><div class="v">'+esc(mapEffRoom)+'</div><div class="s">'+(roomSelf ? '自己入力' : '')+(roomMapCampus === "大阪梅田" ? (roomSelf ? ' ・ ' : '')+'マップ未対応' : (roomSelf ? '' : '&nbsp;'))+'</div></div>';
+          : '<div class="kf"><div class="k">教室</div><div class="v">'+esc(mapEffRoom)+'</div><div class="s">'+(roomSelf ? '自己入力' : '')+(roomMapNoPin ? (roomSelf ? ' ・ ' : '')+'マップ未対応' : (roomSelf ? '' : '&nbsp;'))+'</div></div>';
         var slotEntries = COURSES.filter(function(x){ return x.code === c.code && x.term === c.term && !x.odVirtual; }).sort(function(a, b){ return (a.day - b.day) || (a.period - b.period); });
         var slotVText = slotEntries.map(function(x){ return (x.period === 8 || (typeof isOnDemandRec === 'function' && isOnDemandRec(x))) ? 'オンデマンド' : (x.day < 0 || x.period < 1) ? '曜日時限未定' : (DAYS[x.day] || '日') + x.period + '限'; }).join('・');
         var slotTimes = [];
