@@ -1,67 +1,39 @@
-# 関学生のミカタ 自動出席チェーン全段監査レポート（master24）
+# master30 統合レポート（2026-12-19）
 
-位置づけ：ログイン側は master22 v2 で Capacitor 8／SPM 世代ごと解消済み（実機未証明）。本パッケージ（master24）は、その上に自動出席の漏れ修正を全部載せた統合版である。土台は現行 main（= master22 v2 のツリー）。
+master29 の全内容を含む上位互換パッケージ。**master29 以前は使わないこと。**
+このパッケージ1個で、未実行だった master29 の分も含めて全部入る。
 
-凡例：= コードの実値で確認した事実、= ハーネス等の机上検証、= 実機・実授業日でしか証明できない。
+## master29 から引き継ぐ内容（変更なし）
+- Guideline 1.2 対策セット（規約同意ゲート／口コミの通報／ブロック／NGワードフィルタ）
+- プロフィール保存の修正、Sophia #402 パレット、成績色の統一 v3、セルの教室1行省略
+- ネイティブ側（CampusFencePlugin.swift、AppIcon）は master29 とバイト同一
 
-監査対象：Web = master16/（index.html の判定系、map-data.js のフェンス形状）→ 修正版 master17/。Native = native-cap8/ios/App/App/CampusFencePlugin.swift（812行）。仕様 = 確定仕様（開始時刻基準・滞在区間・60分キャップ・証明できる場合のみ欠席・不明は記録しない・本人記録優先）と上智 round61 の保持モデル（14日遡及・判定した分だけ ack・判定前の証拠を捨てない）。
+## master30 の新規内容
+1. **キャンパスマップ差し替え（康裕提供の公式イラスト4枚）**
+- 西宮上ケ原・西宮聖和・神戸三田のステージをイラストマップ化。建物マーカーは全点オーバーレイ目視確認済み（上ケ原31点・聖和14点・神戸三田20点）
+- **西宮北口を新キャンパスとして追加**（シラバスに北口の授業163件・教室 NKC801〜807。ゲート館マーカー1点、教室→建物の対応を確定対応に変更）
+- 建物タップ＝選択ハイライト＋建物名ラベル、チップ⇔マーカー双方向連動、授業詳細→マップでも同じ建物を選択。44px の当たり判定
+- ズームビューア（#map-full、100〜300%・パン・ビューア内タップ連動）を実装
+- 現在地ピン：緯度経度→画像座標の投影（上ケ原・聖和＝IDW、三田＝TPS、北口＝アフィン）。キャンパス外では表示しない
+- 新規ファイル：master17/map-illus.js、campus-map-uegahara.jpg / campus-map-seiwa.jpg / campus-map-sanda.jpg / campus-map-kitaguchi.jpg
+- **sync-www.sh のコピー対象に上記5ファイルを追加**（入れないとネイティブの www にマップが入らない）
+2. **大阪梅田をマップタブから削除**（康裕指示）
+- キャンパス切替は上ケ原・聖和・神戸三田・北口の4つのみ。梅田の授業詳細では「マップ未対応」表示にし、導線ボタンを出さない
+- 自動出席のジオフェンス・プロフィールのキャンパス選択・梅田の授業データには触っていない
+3. **利用規約を全大学統一版（A＋1.2条項）に差し替え**（master17/terms.html）
+- 他大学ライブと同一の長文版（全12条、改定日2026-12-19）を正本とし、本文は無変更
+- 1.2条項（無寛容／通報／ブロック／原則24時間以内の確認と措置）を第7条として追加し、全13条に繰り下げ整合
+- アプリ名「関学生のミカタ」、テーマカラー #002D72、制定日は関学の現行値（2026年11月30日）
+- 連絡先メールは関学の privacy.html と同じ ryugakuseinomikata@gmail.com を維持（他大学版は綴りが1文字違う ryuugakuseinomikata@。統一するかは康裕の判断待ち）
 
----
+## 現在地ピンの精度について（正直な限界）
+採用イラストは様式化されており、実地理と建物配置が入れ替わっている箇所がある（例：関西学院会館）。ピンは授業建物の位置では一致するが、建物と建物の間では近似になる。キャンパス外で出ないことは全キャンパスで検証済み。これは採用画像自体の物理的限界。
 
-## 段1：証拠の発生段（許可・フェンス登録・SLC・CLMonitor）
+## 検証
+- node --check：インライン26本＋map-illus.js＋map-data.js 全OK
+- ハーネス：base 33/33、10: 18/18、11: 23/23、14: 29/29、16: 18/18、OD 18/19（既知の土曜オンデマ空セルのみ）、マップ新規 42/42
+- Web：本番＋プレビューにデプロイ済み、index MD5 1e21eaedfcd36cfe600215663311583b・terms MD5 aa56affa9cf110b9ebfb26e1de29a412 で一致確認
+- sw.js VERSION は新 index の MD5 先頭10桁（1e21eaedfc）に刻印済み
 
-### コードで確認した事実
-- 許可→登録の経路：設定トグルON（master17/index.html:7412-7416）で geoEnabled=true → nativeGeoSync() → nativeGeoStart() → fenceStart() → plugin.registerFences({regions: CAMPUS_FENCES})（index.html:8040-8060）。起動時も init 末尾の nativeGeoSync()（index.html:19194）で同じ経路に入る。
-- Swift 側 registerFences（CampusFencePlugin.swift:342-368）は定義を UserDefaults（CampusFence.regions.v1）へ保存 → restoreMonitoredRegions で監視開始＋全 region の requestState → 未決定なら requestAlwaysAuthorization。
-- Always 化：registerFences は未決定時のみ要求。WhenInUse のままの場合はマップタブの説明カード経由でのみ requestAlwaysUpgrade が呼ばれる（index.html:8388-8410、locUpgradeShouldShow は「iOS・ON・whenInUse・未表示」条件、表示は1回だけ＝仕様どおり）。
-- SLC 開始条件：startSLCIfNeeded（Swift:195-205）は「フェンス定義が保存済み＋許可あり（Always/WhenInUse）」で、restoreMonitoredRegions と許可変更時のみ呼ばれる。
-- CLMonitor 生成条件：startCLMonitorIfAvailable（Swift:229-247）は iOS 17+ のみ、restoreMonitoredRegions からのみ呼ばれる。モニター名 CampusFenceMonitor.v2、初回読取はベースラインのみ、レコード削除なし（四大学のクラッシュ回避形どおり）。
-- フェンスはキャンパス単位の固定4件（科目・時間割には依存しない）ため、「授業登録後にフェンスを張り直す」必要自体が無い（登録漏れの概念がない）ことを確認。
-
-### 疑わしいまま残る点
-- restoreMonitoredRegions は監視済み region をスキップするため、将来アプリ更新で CAMPUS_FENCES の半径・中心を変えても、既存端末では古い形状の監視が残る（今回は形状変更なしのため実害なし）。
-- CLMonitor の events ストリームがエラーで落ちた場合、started フラグは戻るが、再開は次回 restoreMonitoredRegions（次回起動か再登録）まで起きない。
-- 許可が WhenInUse のままだと終了状態からの再起動検知は iOS の仕様上弱い。これはコードの欠陥ではなく、Always 化がユーザー操作（説明カード→設定）に依存する構造そのもの。で観察が必要。
-
-### 直した点
-- なし（発生段の呼び出し経路に、コードで証明できる欠落は見つからなかった）。
-
-### 実機で見るべき観察点
-- 初回ON→許可ダイアログ（日本語）→Always 化の導線が実際に辿れるか。
-- アプリを閉じた状態でキャンパスに入り、開始時刻を跨いだとき、次回起動で記録が付くか（発生段の全てが実機依存）。
-
----
-
-## 段2：保存段（ネイティブ保留・Web スナップショット）
-
-### コードで確認した事実
-- ネイティブ保留：UserDefaults キー CampusFence.pendingFixes.v1 に入域・退域・証跡を一括保存（Swift storePendingFix:158-164）。書き込みはイベント発生のたび即時。
-- 保留上限が100件で、入域・退域・SLC範囲外証跡が同じキューを共用し、SLC範囲外証跡は未消費の測位更新のたびに無制限に積まれていた（Swift didUpdateLocations の証跡分岐）。通学中の SLC だけで上限を使い切り、removeFirst で未判定の入退域が落ちる経路があった。
-- Web 保存：__save（index.html:18738-）が localStorage（アカウント別キー __fsKey）へ同期書き込み＋800ms 間隔の自動保存＋pagehide 保存。geo（autos/open/stays/ev）はスナップショットに含まれる（index.html:18693）。
-- __save は localStorage.setItem の「前」に __lastSaved を更新していたため、容量超過等で setItem が失敗すると、その状態は二度と保存もクラウド同期予約もされなかった（失敗が握りつぶされる構造と複合）。
-
-### 直した点
-- Swift：maxPending 100 → 500。あわせて SLC範囲外証跡の間引き（最後尾が30分以内の範囲外証跡なら追加しない。欠席判定が使うのは「開始時刻より前で最後の証跡」だけなので判定は変わらない）。
-- Swift：SLC 証跡・SLC 入域の時刻を「配信時刻（now）」から「測位そのものの時刻（loc.timestamp）」へ（開始時刻の前後を取り違えないため。鮮度チェックで最大5分のずれは従来から許容済み）。
-- Web：__save の順序を是正（setItem 成功後に __lastSaved を更新。ローカル保存の失敗はクラウド同期の予約を止めない）。
-
----
-
-## 段3：回収段（drain・トリガー）
-
-### コードで確認した事実
-- getPendingFixes（Swift:415-420）は read-and-delete。Web 側は registerOpenStay／handleFenceExit が同期的に __save する＋800ms 自動保存があるため、削除→保存の喪失窓は小さいことを確認。
-- drain のトリガーは「冷起動（fenceStart）」と「設定トグルON」だけだった。アプリが終了されずバックグラウンドにいた間にネイティブへ貯まった入退域は、前面復帰しても回収されなかった（fenceStart はフェンス登録済みだと早期 return し、drain は登録直後しか走らない。geoRecheck はワンショット測位しかしていなかった）。
-- drain の1件処理で例外が出ると残りの fix が処理されないままループを抜け、ネイティブ側は削除済みのため二度と届かなかった（try/catch はプラグイン呼び出し側にしか無かった）。
-
-### 直した点
-- geoRecheck（前面復帰・5分間隔タイマーの両方から呼ばれる）に drainPendingFenceFixes を追加。
-- drain の per-fix 処理を try/catch で包み、処理後に __save() を明示実行。
-
----
-
-## 段4：判定段（開始時刻判定とその入力）
-
-### コードで確認した事実
-- judgeAttendanceRetro（index.html:7880-）：過去15日（当日含む）を走査、開始時刻を過ぎたコマだけ判定。入力の
-...[truncated 6719 chars]
+## 実機で未確認（完了条件）
+- Google／Apple ログイン、タップ反応・現在地ピンの実機表示、自動出席。ビルド→インストール後に実機確認が必要。

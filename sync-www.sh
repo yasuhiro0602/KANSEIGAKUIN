@@ -16,6 +16,11 @@ FILES=(
   deferred-i18n.js
   deferred-regplan.js
   map-data.js
+  map-illus.js
+  campus-map-uegahara.jpg
+  campus-map-seiwa.jpg
+  campus-map-sanda.jpg
+  campus-map-kitaguchi.jpg
   splash.jpg
   favicon.ico
   privacy.html

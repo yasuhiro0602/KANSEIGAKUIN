@@ -3694,6 +3694,22 @@ html[data-appearance="light"] .pd-act-del{ background:#fbe0e4; color:#93303f; }
 .kw-map-item.on{ background:#002D72; color:#fff; border-color:#002D72; }
 .kw-map-item small{ display:block; font-size:10px; font-weight:700; color:var(--app-sub); }
 .kw-map-item.on small{ color:#C9D6EA; }
+/* ===== 2026-12-19: 公式イラストマップのステージ（map-illus.js 駆動） =====
+   建物マーカーは44pxの当たり判定ボタン（中心の丸が表示）。選択中は
+   金色＋建物名ラベル。現在地ピンは投影がステージ内にあるときだけ出す。 */
+.kw-illus{ position:relative; line-height:0; border:1px solid var(--app-line); border-radius:14px; overflow:hidden; background:#fff; }
+.kw-illus img{ width:100%; height:auto; display:block; }
+.kw-illus-src{ position:absolute; right:8px; bottom:6px; font-size:10.5px; font-weight:700; line-height:1.3; color:#5A6B84; background:rgba(255,255,255,.85); padding:2px 7px; border-radius:999px; pointer-events:none; }
+.kw-mk{ position:absolute; width:44px; height:44px; margin:-22px 0 0 -22px; border:0; background:transparent; padding:0; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+.kw-mk i{ position:absolute; left:50%; top:50%; width:15px; height:15px; margin:-8px 0 0 -8px; border-radius:50%; background:#fff; border:3px solid #002D72; box-sizing:border-box; display:block; }
+.kw-mk.sel{ z-index:2; }
+.kw-mk.sel i{ background:#E8B33D; width:19px; height:19px; margin:-10px 0 0 -10px; }
+.kw-mk .kw-mk-label{ display:none; position:absolute; left:50%; bottom:calc(50% + 14px); transform:translateX(-50%); background:#002D72; color:#fff; font-size:12px; font-weight:900; line-height:1.25; padding:4px 9px; border-radius:999px; white-space:nowrap; pointer-events:none; z-index:3; }
+.kw-mk.sel .kw-mk-label{ display:block; }
+.kw-me{ position:absolute; width:18px; height:18px; margin:-9px 0 0 -9px; border-radius:50%; background:#1B7FE0; border:3px solid #fff; box-shadow:0 1px 5px rgba(0,0,0,.35); pointer-events:none; z-index:2; box-sizing:border-box; }
+.kw-me::after{ content:""; position:absolute; inset:-9px; border-radius:50%; border:2px solid rgba(27,127,224,.55); animation:kwMePulse 2s ease-out infinite; }
+@keyframes kwMePulse{ 0%{ transform:scale(.55); opacity:1; } 100%{ transform:scale(1.15); opacity:0; } }
+@media (prefers-reduced-motion: reduce){ .kw-me::after{ animation:none; } }
 .kw-room-row{ display:flex; gap:8px; margin-top:10px; }
 .kw-room-row input{ flex:1 1 auto; min-width:0; border:1.5px solid var(--app-line); background:var(--app-card);
   color:var(--app-ink); border-radius:12px; padding:10px 12px; font-size:15px; }
@@ -4431,6 +4447,7 @@ html.app-standalone body{ overscroll-behavior:none; -webkit-touch-callout:none; 
               <div class="rev-gate-t">口コミはログインすると見られます</div>
               <p class="rev-gate-p">他の学生が書いた授業の口コミを見るには、<span style="white-space:nowrap">ログイン</span>が必要です。</p>
               <div class="rev-gate-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>ログインは約5秒で終わります</div>
+              <label class="terms-agree"><input type="checkbox" class="terms-agree-chk"><span><a href="terms.html">利用規約</a>に同意する</span></label>
               <button class="rev-gate-btn" id="rev-gate-btn" type="button"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.9-.1-1.5-.3-2.2H12v4.3h6.5c-.1 1.1-.8 2.7-2.4 3.8l3.7 2.9c2.3-2.1 3.7-5.2 3.7-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 5.9-1.1 7.9-2.9l-3.7-2.9c-1 .7-2.4 1.2-4.2 1.2-3.2 0-5.9-2.1-6.8-5.1L1.3 17.2C3.3 21.2 7.3 24 12 24z"/><path fill="#FBBC05" d="M5.2 14.3c-.2-.7-.4-1.5-.4-2.3s.1-1.6.4-2.3L1.3 6.8C.5 8.4 0 10.1 0 12s.5 3.6 1.3 5.2l3.9-2.9z"/><path fill="#EA4335" d="M12 4.7c1.8 0 3 .8 3.7 1.4l3.3-3.2C17.9 1.1 15.2 0 12 0 7.3 0 3.3 2.8 1.3 6.8l3.9 2.9c.9-2.9 3.6-5 6.8-5z"/></svg>Googleでログイン</button><p style="margin-top:10px;text-align:center;font-size:12px;line-height:1.7;color:#8a8a95">ログインすると、<a href="terms.html" style="color:#8a8a95;text-decoration:underline">利用規約</a>および<a href="privacy.html" style="color:#8a8a95;text-decoration:underline">プライバシーポリシー</a>に同意したものとみなします</p>
             </div>
             <div class="rev-wrap">
@@ -4864,6 +4881,7 @@ html.app-standalone body{ overscroll-behavior:none; -webkit-touch-callout:none; 
               var cb=document.getElementById('rev-form-close'); if (cb) cb.addEventListener('click', function(){ form.hidden=true; wb.hidden=false; });
               document.getElementById('rev-submit').addEventListener('click', function(){
                 var cmt=document.getElementById('rev-comment').value.trim();
+                if (typeof window.__ngHit === 'function' && (window.__ngHit(lineVal) || window.__ngHit(cmt))){ alert('不適切な表現が含まれているため投稿できません'); return; }
                 var obj={ code:c.code, teacher:c.teacher, year:2026, term:'', rakutan:rate.r, juujitsu:rate.j, osusume:0, failRisk:rate.f, testDiff:rate.t, attendance:attVal, grade:gradeVal, tags:tagVals.slice(), line:lineVal, comment:cmt, fac:'', nen:'' };
                 if (window.__fbAccount && typeof window.__fbSaveReview==='function'){ try { window.__fbSaveReview(obj); } catch(e){} }
                 var store=realByCode[c.code] || (realByCode[c.code]={teacher:c.teacher, reviews:[]});
@@ -5058,6 +5076,8 @@ html.app-standalone body{ overscroll-behavior:none; -webkit-touch-callout:none; 
               var changed=false, myUid=(window.__fbAccount && window.__fbAccount.uid) || '';
               list.forEach(function(rv){
                 if (!rv || !rv.code) return;
+                /* Guideline 1.2 対策：ブロック中のユーザーのレビューは取り込まない */
+                if (rv.uid && typeof window.__isBlockedUid === 'function' && window.__isBlockedUid(rv.uid)) return;
                 var store=realByCode[rv.code] || (realByCode[rv.code]={teacher:rv.teacher||'', reviews:[]});
                 if (rv.teacher) store.teacher=rv.teacher;
                 var mine=!!(myUid && rv.uid===myUid) || !!rv.mine;
@@ -5091,6 +5111,21 @@ html.app-standalone body{ overscroll-behavior:none; -webkit-touch-callout:none; 
                 }
               } catch(e){}
             }
+            /* Guideline 1.2 対策：ブロックした瞬間に、取り込み済みの
+               そのユーザーのレビューをこのタブのストアからも除去する。
+               本体側の __applyBlockedChange から呼ばれる。 */
+            window.__purgeBlockedFromTabStore = function(){
+              if (typeof window.__isBlockedUid !== 'function') return;
+              var changed = false;
+              Object.keys(realByCode).forEach(function(code){
+                var st = realByCode[code];
+                if (!st || !st.reviews) return;
+                var before = st.reviews.length;
+                st.reviews = st.reviews.filter(function(x){ return !(x.full && x.full.uid && window.__isBlockedUid(x.full.uid)); });
+                if (st.reviews.length !== before) changed = true;
+              });
+              if (changed){ saveCache(); rebuild(); renderAll(); }
+            };
             function installWrap(){
               var done=true;
               [['__fbSetReviews'],['__fbSetMyReviews']].forEach(function(pair){
@@ -5278,7 +5313,7 @@ html.app-standalone body{ overscroll-behavior:none; -webkit-touch-callout:none; 
                 <button type="button" data-kwcampus="西宮上ケ原" class="on" aria-pressed="true">西宮上ケ原</button>
                 <button type="button" data-kwcampus="西宮聖和" aria-pressed="false">西宮聖和</button>
                 <button type="button" data-kwcampus="神戸三田" aria-pressed="false">神戸三田</button>
-                <button type="button" data-kwcampus="大阪梅田" aria-pressed="false">大阪梅田</button>
+                <button type="button" data-kwcampus="西宮北口" aria-pressed="false">西宮北口</button>
               </div>
               <p id="kw-campus-note" style="font-size:13.5px;line-height:1.7;margin:0 0 10px"></p>
               <!-- ===== MAP VISUAL：差し替えポイント =====
@@ -5290,6 +5325,7 @@ html.app-standalone body{ overscroll-behavior:none; -webkit-touch-callout:none; 
                 <div id="kw-map-svg"></div>
               </div>
               <!-- ===== /MAP VISUAL ===== -->
+              <button type="button" class="map-zoom-btn" data-kwzoom="tab">拡大表示</button>
               <div id="tabmap-loc-set" hidden>
                 <p class="src-note">位置情報の許可を確認してください。</p>
                 <button type="button" class="loc-set-btn" id="tabmap-loc-set-btn">設定を開く</button>
@@ -5791,11 +5827,23 @@ html.app-standalone body{ overscroll-behavior:none; -webkit-touch-callout:none; 
               </div>
               <div class="acard">
                 <div id="sheet-map-svg"></div>
+                <button type="button" class="map-zoom-btn" data-kwzoom="sheet">拡大表示</button>
                 <p class="kw-map-sel" id="sheet-map-info"></p>
                 <div id="sheet-map-links" style="margin-top:12px"></div>
-                <p class="src-note" style="margin-top:10px">建物一覧は大学公式キャンパスマップ、建物の形・位置は OpenStreetMap（© OpenStreetMap contributors）に基づく略図です。</p>
+                <p class="src-note" style="margin-top:10px">地図は関西学院大学公式キャンパスマップ（イラスト）です。建物マーカーと現在地ピンはイラスト上の位置に合わせています。</p>
               </div>
             </div>
+          </div>
+
+          <!-- ============ マップ拡大表示（ズームビューア） ============ -->
+          <div class="map-full" id="map-full" aria-hidden="true">
+            <div class="map-full-head">
+              <span class="ttl" id="map-full-ttl">キャンパスマップ</span>
+              <button type="button" id="map-full-out" aria-label="縮小">－</button>
+              <button type="button" id="map-full-in" aria-label="拡大">＋</button>
+              <button type="button" id="map-full-close">閉じる</button>
+            </div>
+            <div class="map-pan" id="map-pan"><div id="map-full-stage"></div></div>
           </div>
 
           <!-- ============ 出欠の記録を選ぶシート（回の長押しで開く） ============ -->
@@ -6564,6 +6612,21 @@ html.app-standalone body{ overscroll-behavior:none; -webkit-touch-callout:none; 
             </div>
           </div>
 
+          <!-- ============ ブロック中のユーザー（Guideline 1.2 対策） ============ -->
+          <div class="sheet" id="sheet-blocked" role="dialog" aria-modal="true" aria-label="ブロック中のユーザー">
+            <div class="sheet-head">
+              <button class="xbtn" data-close="sheet-blocked" aria-label="閉じる">✕</button>
+              <div class="ttl">ブロック中のユーザー</div>
+              <span style="width:40px"></span>
+            </div>
+            <div class="screen">
+              <div class="acard">
+                <div id="blocked-list"></div>
+                <p class="share-note" style="margin-top:8px">ブロック中のユーザーのレビューは、あなたの画面に表示されません。解除すると再び表示されます。</p>
+              </div>
+            </div>
+          </div>
+
           <!-- ============ マイページ ============ -->
           <div class="screen view" id="view-me">
             <div class="appbar"><button class="abar-btn btn-menu" type="button" aria-label="メニューを開く" aria-expanded="false"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg></button><div class="sem-pill">マイページ <small id="me-campus-label">関西学院大学 西宮上ケ原キャンパス</small></div></div>
@@ -6579,6 +6642,25 @@ html.app-standalone body{ overscroll-behavior:none; -webkit-touch-callout:none; 
               </div>
               <button type="button" class="profile-edit-btn" id="btn-profile-edit"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>プロフィールを編集</button>
             </div>
+            <style id="ug12-style">
+              /* Guideline 1.2 対策：規約同意チェック／レビューの通報・ブロック */
+              .terms-agree{ display:flex; align-items:flex-start; gap:8px; font-size:13.5px; line-height:1.6; color:var(--app-ink); background:var(--app-card); border:1px solid var(--app-line); border-radius:10px; padding:9px 11px; margin:12px 0 2px; cursor:pointer; text-align:left; }
+              .terms-agree input{ width:19px; height:19px; margin:1px 0 0; flex:none; accent-color:#002D72; cursor:pointer; }
+              .terms-agree a{ color:var(--claret); text-decoration:underline; }
+              .terms-agree.need{ outline:2px solid #d33; outline-offset:1px; background:#fff3f3; }
+              .rev-gate .terms-agree{ width:100%; max-width:300px; box-sizing:border-box; }
+              .crv-card .acts .crv-dots{ margin-left:auto; background:none; border:0; font-size:19px; font-weight:900; line-height:1; color:var(--app-sub); cursor:pointer; padding:2px 9px; font-family:inherit; }
+              #ug-menu{ position:fixed; inset:0; background:rgba(0,0,0,.45); z-index:3000; display:flex; align-items:flex-end; justify-content:center; }
+              #ug-menu[hidden]{ display:none; }
+              .ug-menu-card{ background:var(--app-card); width:100%; max-width:480px; border-radius:16px 16px 0 0; padding:10px 12px calc(12px + env(safe-area-inset-bottom)); box-sizing:border-box; }
+              .ug-menu-t{ font-size:12.5px; color:var(--app-sub); text-align:center; padding:6px 0 8px; }
+              .ug-menu-btn{ display:block; width:100%; padding:14px; margin-top:8px; background:var(--app-bg); color:var(--app-ink); border:1px solid var(--app-line); border-radius:12px; font-size:15px; font-weight:700; font-family:inherit; cursor:pointer; }
+              .ug-menu-btn.danger{ color:#d33; }
+              .blocked-row{ display:flex; align-items:center; justify-content:space-between; gap:10px; padding:11px 2px; border-bottom:1px solid var(--app-line); }
+              .blocked-row:last-child{ border-bottom:0; }
+              .blocked-name{ font-size:14px; font-weight:700; color:var(--app-ink); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+              .blocked-unbtn{ flex:none; border:1.5px solid var(--app-line); background:none; color:var(--app-ink); border-radius:999px; padding:7px 14px; font:inherit; font-size:13px; font-weight:700; cursor:pointer; }
+            </style>
             <style id="apple-login-style">
               /* 第53弾：Appleでサインイン（Googleボタンの右に並べる） */
               .fb-login-row{ display:flex; gap:10px; }
@@ -6592,6 +6674,7 @@ html.app-standalone body{ overscroll-behavior:none; -webkit-touch-callout:none; 
               <h3>アカウント</h3>
               <div id="fb-logged-out">
                 <p>Googleアカウントでログインすると、あなたの @ID とQRコードが本物になります。@ID を伝えたりQRコードを見せたりして、実際に友だちとつながれるようになります。</p>
+                <label class="terms-agree"><input type="checkbox" class="terms-agree-chk"><span><a href="terms.html">利用規約</a>に同意する</span></label>
                 <div class="fb-login-row">
                   <button type="button" class="profile-edit-btn" id="btn-google-login"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.9-.1-1.5-.3-2.2H12v4.3h6.5c-.1 1.1-.8 2.7-2.4 3.8l3.7 2.9c2.3-2.1 3.7-5.2 3.7-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 5.9-1.1 7.9-2.9l-3.7-2.9c-1 .7-2.4 1.2-4.2 1.2-3.2 0-5.9-2.1-6.8-5.1L1.3 17.2C3.3 21.2 7.3 24 12 24z"/><path fill="#FBBC05" d="M5.2 14.3c-.2-.7-.4-1.5-.4-2.3s.1-1.6.4-2.3L1.3 6.8C.5 8.4 0 10.1 0 12s.5 3.6 1.3 5.2l3.9-2.9z"/><path fill="#EA4335" d="M12 4.7c1.8 0 3 .8 3.7 1.4l3.3-3.2C17.9 1.1 15.2 0 12 0 7.3 0 3.3 2.8 1.3 6.8l3.9 2.9c.9-2.9 3.6-5 6.8-5z"/></svg>Googleでログイン</button>
                   <button type="button" class="fb-apple-btn" id="btn-apple-login"><svg viewBox="0 0 384 512" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z"/></svg>Appleでサインイン</button>
@@ -6615,6 +6698,7 @@ html.app-standalone body{ overscroll-behavior:none; -webkit-touch-callout:none; 
             <div class="set-glabel">設定</div>
             <div class="set-group">
               <button type="button" class="set-row" id="me-creview-open"><span class="set-lb">自分のレビュー</span><span class="set-vl" id="me-creview-count"></span><span class="set-chev">›</span></button>
+              <button type="button" class="set-row" id="me-blocked-open"><span class="set-lb">ブロック中のユーザー</span><span class="set-vl" id="me-blocked-count"></span><span class="set-chev">›</span></button>
               <button type="button" class="set-row" data-set-open="sheet-set-geo"><span class="set-lb">出欠の自動記録</span><span class="set-vl" id="set-val-geo">オフ</span><span class="set-chev">›</span></button>
               <button type="button" class="set-row" data-set-open="sheet-set-lang"><span class="set-lb">言語</span><span class="set-vl" id="set-val-lang">日本語</span><span class="set-chev">›</span></button>
               <button type="button" class="set-row" data-set-open="sheet-set-appearance"><span class="set-lb">外観</span><span class="set-vl" id="set-val-appearance">端末の設定</span><span class="set-chev">›</span></button>
@@ -8143,8 +8227,9 @@ window.__loadScriptOnce = function(src){
          建物一覧・住所・公式リンクは大学公式キャンパスマップ／アクセス由来、
          建物形状・位置は OpenStreetMap（ODbL、© OpenStreetMap contributors）。
          データは map-data.js をマップ初回表示時に遅延読込する（起動を重くしない）。
-         公式マップ画像は大学サイトの利用条件のため埋め込まず、公式ページへの
-         リンクで案内する。位置が特定できなかった公式掲載施設は一覧に
+         2026-12-19: ユーザーが採用した公式イラストマップ画像をステージに
+         埋め込む方式へ変更（map-illus.js、関西学院大学公式キャンパスマップ）。
+         位置が特定できなかった公式掲載施設は一覧に
          「位置ピン未対応」と明示し、推測のピンは置かない。
          現在地はマップを開いたときのオンデマンド取得のみ。座標はメモリ上
          だけに保持し保存・送信しない。出欠判定の円は表示しない。 */
@@ -8157,13 +8242,16 @@ window.__loadScriptOnce = function(src){
         "西宮上ケ原": "神学部・文学部・社会学部・法学部・経済学部・商学部・人間福祉学部・国際学部などのキャンパスです。",
         "西宮聖和": "教育学部などのキャンパスです。",
         "神戸三田": "総合政策学部・理学部・工学部・生命環境学部・建築学部などのキャンパスです。",
+        "西宮北口": "司法研究科などのキャンパスです（阪急西宮ガーデンズ ゲート館 7～10階）。",
         "大阪梅田": "経営戦略研究科などのキャンパスです（アプローズタワー10階・14階）。"
       };
       function kwMapEnsureData(){
         if (window.__KW_MAP) return Promise.resolve(window.__KW_MAP);
         if (kwMapDataPromise) return kwMapDataPromise;
         kwMapDataPromise = window.__loadScriptOnce("map-data.js").then(function(){
-          return window.__KW_MAP || null;
+          return window.__loadScriptOnce("map-illus.js").catch(function(){ return null; }).then(function(){
+            return window.__KW_MAP || null;
+          });
         }).catch(function(){ kwMapDataPromise = null; return null; });
         return kwMapDataPromise;
       }
@@ -8185,7 +8273,7 @@ window.__loadScriptOnce = function(src){
         if (!t) return { kind: "unmapped", reason: "教室が未定です" };
         if (/^(未定|.*未定|個研|個人研究室|オンライン)$/.test(t))
           return { kind: "unmapped", reason: "「" + t + "」は建物を特定できません" };
-        if (/^NKC/.test(t)) return { kind: "unmapped", reason: "西宮北口キャンパスの教室です（このマップの対象外）" };
+        if (/^NKC/.test(t)) return { kind: "confirmed", building: "阪急西宮ガーデンズ ゲート館" };
         var m;
         if (campus === "西宮上ケ原"){
           if (/^G-IS/.test(t) || t === "G-IS") return { kind: "confirmed", building: "G号館・IS棟" };
@@ -8207,7 +8295,7 @@ window.__loadScriptOnce = function(src){
         }
         if (campus === "西宮聖和"){
           if (/グラウンド/.test(t)) return { kind: "confirmed", building: "グラウンド" };
-          if ((m = t.match(/^([1-8])\d\d教室/)) || (m = t.match(/^([1-8])号館/)))
+          if ((m = t.match(/^([1-9])\d\d教室/)) || (m = t.match(/^([1-9])号館/)))
             return { kind: "pattern", building: m[1] + "号館",
                      reason: "教室番号の先頭数字＝号館という規則からの推定です（公式の明記は未確認）" };
           return { kind: "unmapped", reason: "「" + t + "」の建物対応は確認できていません" };
@@ -8221,6 +8309,10 @@ window.__loadScriptOnce = function(src){
           if (/アカデミックコモンズ|Academic Commons/i.test(t)) return { kind: "confirmed", building: "Academic Commons" };
           return { kind: "unmapped", reason: "「" + t + "」の建物対応は確認できていません" };
         }
+        if (campus === "西宮北口"){
+          if (/^NKC/.test(t)) return { kind: "confirmed", building: "阪急西宮ガーデンズ ゲート館" };
+          return { kind: "unmapped", reason: "「" + t + "」の建物対応は確認できていません" };
+        }
         if (campus === "大阪梅田"){
           if (/^OC(10|14)\d\d/.test(t))
             return { kind: "confirmed", building: "アプローズタワー（大阪梅田キャンパス 10階・14階）" };
@@ -8230,15 +8322,88 @@ window.__loadScriptOnce = function(src){
       }
       function kwCampusOfFac(fac){
         var f = String(fac || "");
-        var names = ["西宮上ケ原", "西宮聖和", "神戸三田", "大阪梅田"];
+        var names = ["西宮上ケ原", "西宮聖和", "神戸三田", "西宮北口", "大阪梅田"];
         for (var i = 0; i < names.length; i++) if (f.indexOf(names[i]) >= 0) return names[i];
         return null;
       }
-      /* SVG略図: OSMポリゴンを北上向きに投影。選択建物はテーマ色で強調し、
-         現在地が表示範囲内なら点を打つ（判定円は描かない）。 */
-      /* 地図ビジュアルの生成はこの関数の出力だけ（#kw-map-visual の中身）。
-         画像へ差し替える場合はここを置き換える。 */
+      /* イラストマップ（map-illus.js）があるキャンパスは画像ステージを返す。
+         建物マーカーはラベル実測位置に置いた44pxの当たり判定ボタンで、
+         選択中は金色＋建物名ラベルを表示する。現在地は投影（キャンパス別に
+         IDW／TPS／アフィン、LOO交差検証済み）がステージ内に入るときだけ
+         ピンを出す（キャンパス外では出さない）。ピン投影に未対応の
+         キャンパスではピンを出さない。大阪梅田は画像・投影とも未対応の
+         ため、マップタブの切替からは除外した（2026-12-19）。 */
+      function kwIllus(campus){ return window.__KW_ILLUS ? window.__KW_ILLUS[campus] : null; }
+      function kwIllusMarker(campus, name){
+        var ill = kwIllus(campus);
+        if (!ill || !ill.markers) return null;
+        var m = ill.markers[name];
+        if (!m) return null;
+        return (typeof m[0] === "number") ? [m] : m;
+      }
+      function kwIllusProject(ill, lon, lat){
+        var pr = ill && ill.proj;
+        if (!pr) return null;
+        var i, qx, qy;
+        if (pr.type === "affine-axis"){
+          return [pr.coef[0] * lon + pr.coef[2], pr.coef[4] * lat + pr.coef[5]];
+        }
+        qx = (lon - pr.center[1]) * 100; qy = (lat - pr.center[0]) * 100;
+        if (pr.type === "idw"){
+          var bx = pr.aff[0][0] * qx + pr.aff[0][1] * qy + pr.aff[0][2];
+          var by = pr.aff[1][0] * qx + pr.aff[1][1] * qy + pr.aff[1][2];
+          var sw = 0, ox = 0, oy = 0;
+          for (i = 0; i < pr.anchors.length; i++){
+            var a = pr.anchors[i];
+            var d = Math.sqrt((qx - a[0]) * (qx - a[0]) + (qy - a[1]) * (qy - a[1]));
+            if (d < 1e-9) return [bx + a[2], by + a[3]];
+            var w = 1 / Math.pow(d, pr.p);
+            sw += w; ox += w * a[2]; oy += w * a[3];
+          }
+          return sw ? [bx + ox / sw, by + oy / sw] : [bx, by];
+        }
+        if (pr.type === "tps"){
+          var x = pr.aff[0][0] + pr.aff[1][0] * qx + pr.aff[2][0] * qy;
+          var y = pr.aff[0][1] + pr.aff[1][1] * qx + pr.aff[2][1] * qy;
+          for (i = 0; i < pr.anchors.length; i++){
+            var dx = qx - pr.anchors[i][0], dy = qy - pr.anchors[i][1];
+            var r2 = dx * dx + dy * dy;
+            var u = r2 > 0 ? r2 * Math.log(r2) : 0;
+            x += pr.w[i][0] * u; y += pr.w[i][1] * u;
+          }
+          return [x, y];
+        }
+        return null;
+      }
+      function kwIllusStage(campus, selName){
+        var ill = kwIllus(campus);
+        if (!ill) return null;
+        var out = ['<div class="kw-illus">'];
+        out.push('<img src="' + ill.img + '" alt="' + esc(campus) + 'キャンパス公式マップ">');
+        var markers = ill.markers || {};
+        Object.keys(markers).forEach(function(name){
+          kwIllusMarker(campus, name).forEach(function(p){
+            var sel = name === selName;
+            out.push('<button type="button" class="kw-mk' + (sel ? " sel" : "") +
+              '" data-kwbldg="' + esc(name) + '" style="left:' + p[0] + '%;top:' + p[1] +
+              '%" aria-label="' + esc(name) + '"><i></i>' +
+              (sel ? '<span class="kw-mk-label">' + esc(name) + '</span>' : '') + '</button>');
+          });
+        });
+        if (typeof geoLastLat === "number" && typeof geoLastLon === "number"){
+          var pt = kwIllusProject(ill, geoLastLon, geoLastLat);
+          if (pt && pt[0] >= -2 && pt[0] <= 102 && pt[1] >= -2 && pt[1] <= 102)
+            out.push('<div class="kw-me" style="left:' + pt[0].toFixed(1) + '%;top:' +
+                     pt[1].toFixed(1) + '%" aria-hidden="true"></div>');
+        }
+        out.push('<span class="kw-illus-src">関西学院大学公式キャンパスマップ</span>');
+        out.push('</div>');
+        return out.join("");
+      }
+      /* 地図ビジュアルの生成はこの関数の出力だけ（#kw-map-visual の中身）。 */
       function kwMapSvg(campus, selName){
+        var illHtml = kwIllusStage(campus, selName);
+        if (illHtml !== null) return illHtml;
         var c = kwCampusData(campus);
         if (!c) return '<p class="src-note">マップデータを読み込んでいます…</p>';
         var b = c.bounds, W = 360;
@@ -8275,8 +8440,9 @@ window.__loadScriptOnce = function(src){
         out.push('</svg>');
         return out.join("");
       }
-      function kwBuildingNote(bd){
+      function kwBuildingNote(bd, campus){
         if (!bd) return "";
+        if (campus && kwIllusMarker(campus, bd.n)) return bd.note ? bd.note + "。" : "";
         if (bd.src === "official-list") return "公式マップ掲載の施設ですが、位置ピン未対応です。公式マップで場所を確認してください。";
         var s = bd.src === "layout" ? "位置は公式マップの配置との照合で特定しています。" : "";
         if (bd.note) s += (s ? " " : "") + bd.note + "。";
@@ -8298,13 +8464,13 @@ window.__loadScriptOnce = function(src){
           var bd = kwMapSel ? kwFindBuilding(kwCampusSel, kwMapSel) : null;
           selBox.innerHTML = bd
             ? '<b>' + esc(bd.n) + '</b>' + (bd.no ? '（公式マップ ' + bd.no + '）' : '') +
-              (kwBuildingNote(bd) ? '<span class="kw-map-selnote">' + esc(kwBuildingNote(bd)) + '</span>' : '')
+              (kwBuildingNote(bd, kwCampusSel) ? '<span class="kw-map-selnote">' + esc(kwBuildingNote(bd, kwCampusSel)) + '</span>' : '')
             : '<span class="kw-map-selnote">建物をタップするか、下の一覧・教室検索から選ぶと位置を表示します。</span>';
         }
         var list = document.getElementById("kw-map-list");
         if (list && c){
           list.innerHTML = c.buildings.map(function(bd){
-            var pinned = typeof bd.lat === "number";
+            var pinned = typeof bd.lat === "number" || !!kwIllusMarker(kwCampusSel, bd.n);
             return '<button type="button" class="kw-map-item' + (bd.n === kwMapSel ? " on" : "") +
               '" data-kwbldg="' + esc(bd.n) + '"><span>' + esc(bd.n) + '</span>' +
               (pinned ? '' : '<small>位置ピン未対応</small>') + '</button>';
@@ -8332,7 +8498,7 @@ window.__loadScriptOnce = function(src){
             for (var i = 0; i < c.buildings.length; i++){
               if (c.buildings[i].n === q || c.buildings[i].n.indexOf(q) >= 0){
                 kwSelectBuilding(kwCampusSel, c.buildings[i].n);
-                if (st) st.textContent = c.buildings[i].n + " を表示しています。" + kwBuildingNote(c.buildings[i]);
+                if (st) st.textContent = c.buildings[i].n + " を表示しています。" + kwBuildingNote(c.buildings[i], kwCampusSel);
                 return;
               }
             }
@@ -8342,7 +8508,7 @@ window.__loadScriptOnce = function(src){
             kwSelectBuilding(kwCampusSel, r.building);
             var bd = kwFindBuilding(kwCampusSel, r.building);
             if (st) st.textContent = "「" + q + "」は " + r.building + " です。" +
-              (r.kind === "pattern" ? r.reason + " " : "") + kwBuildingNote(bd);
+              (r.kind === "pattern" ? r.reason + " " : "") + kwBuildingNote(bd, kwCampusSel);
           } else if (st){
             st.textContent = r.reason + "。キャンパスを切り替えるか、公式マップで確認してください。";
           }
@@ -8360,6 +8526,8 @@ window.__loadScriptOnce = function(src){
         });
         var view = document.getElementById("view-map");
         if (view) view.addEventListener("click", function(e){
+          var z = e.target && e.target.closest ? e.target.closest("[data-kwzoom]") : null;
+          if (z){ kwOpenZoom(); return; }
           var el = e.target && e.target.closest ? e.target.closest("[data-kwbldg]") : null;
           if (el) kwSelectBuilding(kwCampusSel, el.getAttribute("data-kwbldg"));
         });
@@ -8367,6 +8535,60 @@ window.__loadScriptOnce = function(src){
         if (go) go.addEventListener("click", kwRoomSearch);
         var inp = document.getElementById("kw-room-q");
         if (inp) inp.addEventListener("keydown", function(e){ if (e.key === "Enter") kwRoomSearch(); });
+      })();
+      /* 拡大表示（ズームビューア）: 現在のステージをクローン表示し、
+         ＋／－で幅を変えてパンで見る。ビューア内のマーカーも選択に連動する。 */
+      var kwZoomScale = 1;
+      function kwOpenZoom(){
+        var f = document.getElementById("map-full");
+        if (!f) return;
+        var ttl = document.getElementById("map-full-ttl");
+        if (ttl) ttl.textContent = kwCampusSel + "キャンパス";
+        kwZoomScale = 1;
+        var st = document.getElementById("map-full-stage");
+        if (st){ st.innerHTML = kwMapSvg(kwCampusSel, kwMapSel); st.style.width = "100%"; }
+        f.classList.add("on");
+        f.setAttribute("aria-hidden", "false");
+        var pan = document.getElementById("map-pan");
+        if (pan){ pan.scrollTop = 0; pan.scrollLeft = 0; }
+      }
+      function kwCloseZoom(){
+        var f = document.getElementById("map-full");
+        if (f){ f.classList.remove("on"); f.setAttribute("aria-hidden", "true"); }
+      }
+      function kwSetZoom(dir){
+        kwZoomScale = Math.min(3, Math.max(1, kwZoomScale + dir * 0.5));
+        var st = document.getElementById("map-full-stage");
+        if (st) st.style.width = (kwZoomScale * 100) + "%";
+      }
+      (function(){
+        var sheet = document.getElementById("sheet-map");
+        if (sheet) sheet.addEventListener("click", function(e){
+          var z = e.target && e.target.closest ? e.target.closest("[data-kwzoom]") : null;
+          if (z){ kwOpenZoom(); return; }
+          var el = e.target && e.target.closest ? e.target.closest("[data-kwbldg]") : null;
+          if (!el) return;
+          kwSelectBuilding(kwCampusSel, el.getAttribute("data-kwbldg"));
+          var sb = document.getElementById("sheet-map-svg");
+          if (sb) sb.innerHTML = kwMapSvg(kwCampusSel, kwMapSel);
+          var info = document.getElementById("sheet-map-info");
+          if (info) info.innerHTML = '<b>' + esc(kwMapSel) + '</b>（' + esc(kwCampusSel) + 'キャンパス）';
+        });
+        var mf = document.getElementById("map-full");
+        if (mf) mf.addEventListener("click", function(e){
+          var t = e.target;
+          if (t && t.id === "map-full-close"){ kwCloseZoom(); return; }
+          if (t && t.id === "map-full-in"){ kwSetZoom(1); return; }
+          if (t && t.id === "map-full-out"){ kwSetZoom(-1); return; }
+          var el = t && t.closest ? t.closest("[data-kwbldg]") : null;
+          if (!el) return;
+          kwSelectBuilding(kwCampusSel, el.getAttribute("data-kwbldg"));
+          var st = document.getElementById("map-full-stage");
+          if (st) st.innerHTML = kwMapSvg(kwCampusSel, kwMapSel);
+          var sb = document.getElementById("sheet-map-svg");
+          var sheetEl = document.getElementById("sheet-map");
+          if (sb && sheetEl && sheetEl.classList.contains("on")) sb.innerHTML = kwMapSvg(kwCampusSel, kwMapSel);
+        });
       })();
       /* 位置情報の設定ディープリンク／Always再リクエスト（四大学現行仕様の
          Web受け口）。ボタンはマップ（未取得・拒否時）とマイページ設定の
@@ -9410,6 +9632,18 @@ window.__loadScriptOnce = function(src){
           var svgBox = document.getElementById("sheet-map-svg");
           var links = document.getElementById("sheet-map-links");
           var cd = kwCampusData(campus);
+          if (campus === "大阪梅田"){
+            /* 大阪梅田はマップ表示に未対応（画像・ピン投影なし、マップタブ
+               からも除外済み）。壊れたステージは開かず、未対応であることと
+               公式アクセス案内だけを出す。マップタブの選択も切り替えない。 */
+            if (svgBox) svgBox.innerHTML = "";
+            if (info) info.innerHTML = '<span class="kw-map-selnote">大阪梅田キャンパスはマップ表示に未対応です。場所は公式アクセス案内で確認してください。</span>';
+            if (links && cd){
+              links.innerHTML =
+                '<a class="task-item sys-link" href="' + cd.access + '" target="_blank" rel="noopener"><span><b>公式アクセス案内</b> ― 大阪梅田キャンパスへの行き方・所在地</span><span class="sys-chev" aria-hidden="true">›</span></a>';
+            }
+            return;
+          }
           var found = null, notes = [];
           rooms.forEach(function(r){
             var res = kwRoomToBuilding(campus, r.token);
@@ -9423,7 +9657,7 @@ window.__loadScriptOnce = function(src){
             var bd = found ? kwFindBuilding(campus, found) : null;
             info.innerHTML = found
               ? '<b>' + esc(found) + '</b>（' + esc(campus) + 'キャンパス）' +
-                (kwBuildingNote(bd) ? '<span class="kw-map-selnote">' + esc(kwBuildingNote(bd)) + '</span>' : '') +
+                (kwBuildingNote(bd, campus) ? '<span class="kw-map-selnote">' + esc(kwBuildingNote(bd, campus)) + '</span>' : '') +
                 (notes.length ? '<span class="kw-map-selnote">' + esc(notes.join("。")) + '</span>' : '')
               : '<span class="kw-map-selnote">' + esc(notes.join("。") || "建物を特定できませんでした") +
                 '。公式マップで確認してください。</span>';
@@ -10123,9 +10357,12 @@ function __splitGrading(rows){
         var mapChg = effChange(code, dateStrForWeekday(c.day, 0));
         var mapEffRoom = (mapChg && mapChg.type === "room") ? mapChg.newRoom : c.room;
         var roomSelf = isSelfRoom(c) && !(mapChg && mapChg.type === "room");
-        var roomFactHtml = parseRoomToken(String(mapEffRoom).split(/[\s／]+/)[0])
+        /* 大阪梅田はマップ表示に未対応のため、教室をタップ導線にせず
+           「マップ未対応」と明示する（2026-12-19）。 */
+        var roomMapCampus = (typeof kwCampusOfFac === "function") ? kwCampusOfFac(c.fac) : null;
+        var roomFactHtml = (parseRoomToken(String(mapEffRoom).split(/[\s／]+/)[0]) && roomMapCampus !== "大阪梅田")
           ? '<button type="button" class="kf" id="room-map-btn" aria-label="教室 '+esc(mapEffRoom)+(roomSelf ? '（自己入力）' : '')+'。タップでキャンパスマップを表示"><div class="k">教室</div><div class="v">'+esc(mapEffRoom)+'</div><div class="s">'+(roomSelf ? '自己入力 ・ ' : '')+'タップでマップ <span class="room-go" aria-hidden="true">›</span></div></button>'
-          : '<div class="kf"><div class="k">教室</div><div class="v">'+esc(mapEffRoom)+'</div><div class="s">'+(roomSelf ? '自己入力' : '&nbsp;')+'</div></div>';
+          : '<div class="kf"><div class="k">教室</div><div class="v">'+esc(mapEffRoom)+'</div><div class="s">'+(roomSelf ? '自己入力' : '')+(roomMapCampus === "大阪梅田" ? (roomSelf ? ' ・ ' : '')+'マップ未対応' : (roomSelf ? '' : '&nbsp;'))+'</div></div>';
         var slotEntries = COURSES.filter(function(x){ return x.code === c.code && x.term === c.term && !x.odVirtual; }).sort(function(a, b){ return (a.day - b.day) || (a.period - b.period); });
         var slotVText = slotEntries.map(function(x){ return (x.period === 8 || (typeof isOnDemandRec === 'function' && isOnDemandRec(x))) ? 'オンデマンド' : (x.day < 0 || x.period < 1) ? '曜日時限未定' : (DAYS[x.day] || '日') + x.period + '限'; }).join('・');
         var slotTimes = [];
@@ -12707,7 +12944,9 @@ function __splitGrading(rows){
         if (f.real && window.__fbAccount){
           html += '<div class="panel"><div class="ph">友だちの管理</div>' +
             '<div id="friend-remove-zone"><button type="button" class="friend-remove-btn" id="friend-remove-btn">友だちを削除</button>' +
-            '<p class="share-note" style="margin-top:8px">削除すると、お互いの友だちリストから消えます。</p></div></div>';
+            '<p class="share-note" style="margin-top:8px">削除すると、お互いの友だちリストから消えます。</p></div>' +
+            '<div id="friend-block-zone" style="margin-top:16px"><button type="button" class="friend-remove-btn" id="friend-block-btn">ブロックする</button>' +
+            '<p class="share-note" style="margin-top:8px">ブロックすると、このユーザーのレビューなどの投稿が、あなたの画面に表示されなくなります。マイページの「ブロック中のユーザー」から解除できます。</p></div></div>';
         }
                 html += '<p class="src-note">表示しているのは、相手が共有している時間割（相手の端末から同期された内容）です。この画面からは編集できません（読み取り専用）。</p>';
         var body = document.getElementById("friend-sheet-body");
@@ -12734,6 +12973,16 @@ function __splitGrading(rows){
           if (yes) yes.addEventListener("click", function(){ removeFriend(f); });
           var no = zone.querySelector("#friend-remove-no");
           if (no) no.addEventListener("click", function(){ openFriendSheet(f.id); });
+        });
+        var blkBtn = body.querySelector("#friend-block-btn");
+        if (blkBtn) blkBtn.addEventListener("click", function(){
+          if (!confirm(f.name + "さんをブロックしますか？\nこのユーザーのレビューなどの投稿が、あなたの画面に表示されなくなります。")) return;
+          if (__blockUser(f.id, f.userId ? "@" + f.userId : (f.name || ""))){
+            showSylToast("ブロックしました。このユーザーの投稿は表示されなくなります");
+            var sh = document.getElementById("sheet-friend");
+            if (sh) sh.classList.remove("on");
+            if (typeof window.__fbRefreshFriends === "function"){ try { window.__fbRefreshFriends(); } catch (e) {} }
+          }
         });
         var sheet = document.getElementById("sheet-friend");
         sheet.classList.add("on");
@@ -13588,6 +13837,8 @@ function __splitGrading(rows){
         });
         FRIENDS.length = 0;
         (list || []).forEach(function(rf){
+          /* Guideline 1.2 対策：ブロック中のユーザーは友だちリストにも出さない */
+          if (typeof __isBlockedUid === "function" && __isBlockedUid(rf.uid)) return;
           var sv = savedShare[rf.uid] || {};
           FRIENDS.push({ id:rf.uid, name:rf.displayName || "", userId:rf.username || "",
             initial:(rf.displayName || "？").charAt(0), color:colorForUsername(rf.username || rf.uid),
@@ -16124,6 +16375,231 @@ function __splitGrading(rows){
         COURSES.forEach(function(c){ __defOv[__ekey2(c)] = { h: c.hueIdx, d: c.density, t: c.customTitle, f: c.fullName, r: c.room }; });
       }
 
+      /* ================= Guideline 1.2 対策（2026-12-19） =================
+         (1) 規約同意ゲート：ログイン画面（口コミゲート／マイページ）の
+             チェックボックスに同意するまで、連携モジュールのサインイン
+             ハンドラが window.__termsGateCheck() で止める。同意は端末の
+             localStorage（kw_terms_agreed_v1）に保持し、ログイン中は
+             users/{uid}.termsAgreedAt にも記録する（ブリッジ経由）。
+         (2) 通報：他人のレビューの「…」メニューから reports コレクションへ
+             記録する（ブリッジ __fbReportReview）。
+         (3) ブロック：users/{uid}/blockedUsers/{targetUid} に保存し、
+             端末内キャッシュ（アカウント別 localStorage）と併せて
+             __isBlockedUid で判定する。レビュー表示は crevAllFor（科目
+             レビュー）と口コミタブの ingest（window.__isBlockedUid 参照）
+             の2か所で除外し、ブロックした瞬間に再描画する。
+         (4) NGワード：投稿前に __ngHit でチェックし、ヒットしたら
+             保存しない（連携モジュールの __fbSaveReview でも再確認）。 */
+
+      /* ---------- (4) NGワードフィルタ ---------- */
+      var NG_WORDS = ["死ね","しね","シネ","氏ね","死んで","殺す","殺して","殺せ","ころす","コロス","自殺しろ","消えろ","くたばれ","カス","クズ","ゴミ","バカ","ばか","馬鹿","アホ","阿呆","ボケ","ぼけ","キモい","キモイ","きもい","キモ","ガイジ","がいじ","池沼","ちんちん","チンチン","まんこ","マンコ","レイプ","強姦","ちんぽ","チンポ"];
+      function __ngNorm(s){ return String(s || "").replace(/[ァ-ヶ]/g, function(ch){ return String.fromCharCode(ch.charCodeAt(0) - 0x60); }); }
+      var NG_WORDS_N = NG_WORDS.map(__ngNorm);
+      function __ngHit(text){
+        if (!text) return null;
+        var t = __ngNorm(String(text));
+        for (var i = 0; i < NG_WORDS_N.length; i++){ if (NG_WORDS_N[i] && t.indexOf(NG_WORDS_N[i]) >= 0) return NG_WORDS[i]; }
+        return null;
+      }
+      window.__ngHit = __ngHit;
+
+      /* ---------- (1) 規約同意ゲート ---------- */
+      function __termsAgreed(){ try { return localStorage.getItem("kw_terms_agreed_v1") === "1"; } catch (e) { return false; } }
+      function __syncTermsChk(){ document.querySelectorAll(".terms-agree-chk").forEach(function(ch){ ch.checked = __termsAgreed(); }); }
+      function __setTermsAgreed(v){
+        try { if (v) localStorage.setItem("kw_terms_agreed_v1", "1"); else localStorage.removeItem("kw_terms_agreed_v1"); } catch (e) {}
+        __syncTermsChk();
+        ugMaybeSaveTerms();
+      }
+      window.__termsGateCheck = function(){
+        if (__termsAgreed()) return true;
+        try { showSylToast("利用規約への同意が必要です"); } catch (e) {}
+        var labels = document.querySelectorAll(".terms-agree");
+        labels.forEach(function(lb){ lb.classList.add("need"); });
+        setTimeout(function(){ labels.forEach(function(lb){ lb.classList.remove("need"); }); }, 2600);
+        for (var i = 0; i < labels.length; i++){
+          if (labels[i].offsetParent !== null){ try { labels[i].scrollIntoView({ block: "center", behavior: "smooth" }); } catch (e) {} break; }
+        }
+        return false;
+      };
+      document.querySelectorAll(".terms-agree-chk").forEach(function(ch){
+        ch.addEventListener("change", function(){ __setTermsAgreed(ch.checked); });
+      });
+      __syncTermsChk();
+      var ugTermsSavedFor = "";
+      function ugMaybeSaveTerms(){
+        var uid = (window.__fbAccount && window.__fbAccount.uid) || "";
+        if (!uid || !__termsAgreed() || ugTermsSavedFor === uid) return;
+        if (typeof window.__fbSaveTermsAgreed !== "function") return;
+        ugTermsSavedFor = uid;
+        try {
+          var p = window.__fbSaveTermsAgreed();
+          if (p && typeof p.then === "function") p.then(function(res){ if (!res || !res.ok) ugTermsSavedFor = ""; }, function(){ ugTermsSavedFor = ""; });
+        } catch (e) { ugTermsSavedFor = ""; }
+      }
+
+      /* ---------- (3) ブロック ---------- */
+      var ugBlocked = {};      /* uid -> { name, ts } */
+      var ugBlockedUid = "";   /* ugBlocked が対象にしているアカウント */
+      function ugBlockedKey(uid){ return "kwansei-mikata-blocked-v1::" + uid; }
+      function ugLoadBlockedLocal(uid){
+        ugBlocked = {};
+        try {
+          var j = JSON.parse(localStorage.getItem(ugBlockedKey(uid)) || "{}");
+          if (j && typeof j === "object") ugBlocked = j;
+        } catch (e) {}
+      }
+      function ugSaveBlockedLocal(){
+        var uid = (window.__fbAccount && window.__fbAccount.uid) || ugBlockedUid;
+        if (!uid) return;
+        try { localStorage.setItem(ugBlockedKey(uid), JSON.stringify(ugBlocked)); } catch (e) {}
+      }
+      function __blockedUids(){
+        var s = new Set();
+        Object.keys(ugBlocked).forEach(function(u){ s.add(u); });
+        return s;
+      }
+      window.__blockedUids = __blockedUids;
+      function __isBlockedUid(uid){ return !!(uid && ugBlocked[uid]); }
+      window.__isBlockedUid = __isBlockedUid;
+      window.__fbSetBlockedUsers = function(list){
+        if (list === null){ ugBlocked = {}; ugBlockedUid = ""; __applyBlockedChange(); return; }
+        var merged = {};
+        (list || []).forEach(function(x){
+          if (x && x.uid) merged[x.uid] = { name: x.name || (ugBlocked[x.uid] ? ugBlocked[x.uid].name : "") || "", ts: ugBlocked[x.uid] ? ugBlocked[x.uid].ts : 0 };
+        });
+        ugBlocked = merged;
+        ugSaveBlockedLocal();
+        __applyBlockedChange();
+      };
+      function __applyBlockedChange(){
+        /* 口コミタブ側の取り込み済みストアからも除去する（あちらは
+           読み取り時フィルタが無いため、除去フックを呼ぶ） */
+        if (typeof window.__purgeBlockedFromTabStore === "function"){ try { window.__purgeBlockedFromTabStore(); } catch (e) {} }
+        if (typeof crevShownCourse !== "undefined" && crevShownCourse && document.getElementById("creview-sec")) rerenderCreviewSection(crevShownCourse);
+        var sh = document.getElementById("sheet-creview-mine");
+        if (sh && sh.classList.contains("on")) renderCrevMine();
+        renderBlockedList();
+      }
+      function __blockUser(uid, name){
+        if (!uid) return false;
+        var myUid = (window.__fbAccount && window.__fbAccount.uid) || null;
+        if (!myUid){ alertMock("ブロックするにはログインが必要です。マイページからGoogleでログインしてください。"); return false; }
+        if (uid === myUid) return false;
+        ugBlocked[uid] = { name: name || "", ts: Date.now() };
+        ugSaveBlockedLocal();
+        if (typeof window.__fbBlockUser === "function"){
+          try { var p = window.__fbBlockUser(uid, name || ""); if (p && p.catch) p.catch(function(){}); } catch (e) {}
+        }
+        __applyBlockedChange();
+        return true;
+      }
+      window.__blockUser = __blockUser;
+      function __unblockUser(uid){
+        if (!uid || !ugBlocked[uid]) return;
+        delete ugBlocked[uid];
+        ugSaveBlockedLocal();
+        if (typeof window.__fbUnblockUser === "function"){
+          try { var p = window.__fbUnblockUser(uid); if (p && p.catch) p.catch(function(){}); } catch (e) {}
+        }
+        __applyBlockedChange();
+        try { showSylToast("ブロックを解除しました"); } catch (e) {}
+      }
+      window.__unblockUser = __unblockUser;
+      function renderBlockedList(){
+        var uids = Object.keys(ugBlocked);
+        var cnt = document.getElementById("me-blocked-count");
+        if (cnt) cnt.textContent = uids.length ? uids.length + "人" : "";
+        var box = document.getElementById("blocked-list");
+        if (!box) return;
+        if (!uids.length){ box.innerHTML = '<p class="cand-none">ブロック中のユーザーはいません。</p>'; return; }
+        box.innerHTML = uids.map(function(u){
+          var nm = ugBlocked[u].name || "";
+          return '<div class="blocked-row"><span class="blocked-name">' + esc(nm || "ユーザー") + '</span><button type="button" class="blocked-unbtn" data-unblock="' + esc(u) + '">解除する</button></div>';
+        }).join("");
+        box.querySelectorAll("[data-unblock]").forEach(function(b){
+          b.addEventListener("click", function(){ __unblockUser(b.getAttribute("data-unblock")); });
+        });
+      }
+      var blockedOpenBtn = document.getElementById("me-blocked-open");
+      if (blockedOpenBtn) blockedOpenBtn.addEventListener("click", function(){
+        if (!window.__fbAccount){ alertMock("ブロック中のユーザーの確認にはログインが必要です。マイページからGoogleでログインしてください。"); return; }
+        renderBlockedList();
+        var sh = document.getElementById("sheet-blocked");
+        if (sh) sh.classList.add("on");
+      });
+      /* 起動直後（前回ログイン済み）の友だちリスト構築に間に合うよう、
+         前回のアカウントのキャッシュを先読みしておく */
+      try {
+        var lastUid = localStorage.getItem("kwansei-mikata-auth-uid-v1") || "";
+        if (lastUid){ ugBlockedUid = lastUid; ugLoadBlockedLocal(lastUid); }
+      } catch (e) {}
+      renderBlockedList();
+      /* アカウントの切り替わりを監視して、ブロックリストを読み直す */
+      var ugWatchUid = "__init__";
+      setInterval(function(){
+        var uid = (window.__fbAccount && window.__fbAccount.uid) || "";
+        ugMaybeSaveTerms();
+        if (uid === ugWatchUid) return;
+        ugWatchUid = uid;
+        if (!uid){ if (ugBlockedUid){ ugBlocked = {}; ugBlockedUid = ""; __applyBlockedChange(); } return; }
+        ugBlockedUid = uid;
+        ugLoadBlockedLocal(uid);
+        __applyBlockedChange();
+        if (typeof window.__fbLoadBlockedUsers === "function"){ try { window.__fbLoadBlockedUsers(); } catch (e) {} }
+      }, 1200);
+
+      /* ---------- (2) 通報 ---------- */
+      var ugMenuTarget = null;
+      var ugMenuEl = null;
+      function ugCloseMenu(){ if (ugMenuEl) ugMenuEl.hidden = true; ugMenuTarget = null; }
+      function __openReviewMenu(r){
+        if (!r) return;
+        if (!ugMenuEl){
+          ugMenuEl = document.createElement("div");
+          ugMenuEl.id = "ug-menu";
+          ugMenuEl.innerHTML = '<div class="ug-menu-card"><div class="ug-menu-t">このレビューについて</div>' +
+            '<button type="button" class="ug-menu-btn" data-ug-act="report">通報する</button>' +
+            '<button type="button" class="ug-menu-btn danger" data-ug-act="block">ブロックする</button>' +
+            '<button type="button" class="ug-menu-btn" data-ug-act="cancel">キャンセル</button></div>';
+          document.body.appendChild(ugMenuEl);
+          ugMenuEl.addEventListener("click", function(e){ if (e.target === ugMenuEl) ugCloseMenu(); });
+          ugMenuEl.querySelectorAll("[data-ug-act]").forEach(function(b){
+            b.addEventListener("click", function(){
+              var act = b.getAttribute("data-ug-act");
+              var t = ugMenuTarget;
+              ugCloseMenu();
+              if (!t) return;
+              if (act === "report") __reportReview(t);
+              else if (act === "block") ugBlockWithConfirm(t);
+            });
+          });
+        }
+        ugMenuTarget = r;
+        ugMenuEl.hidden = false;
+      }
+      function __reportReview(r){
+        if (!r) return;
+        if (!crevMyUid()){ alertMock("通報するにはログインが必要です。マイページからGoogleでログインしてください。"); return; }
+        if (!confirm("このレビューを運営に通報しますか？\n不適切な内容や迷惑行為が含まれる場合に通報してください。")) return;
+        if (typeof window.__fbReportReview !== "function"){ showSylToast("通報できませんでした。通信環境を確認してください"); return; }
+        var done = function(res){
+          if (res && res.ok) showSylToast("通報しました。運営が確認します");
+          else showSylToast("通報できませんでした。通信環境を確認してください");
+        };
+        try {
+          var p = window.__fbReportReview({ reviewId: r.id, courseCode: r.code, targetUid: r.uid });
+          if (p && typeof p.then === "function") p.then(done, function(){ done(null); });
+          else done(p);
+        } catch (e) { done(null); }
+      }
+      function ugBlockWithConfirm(r){
+        if (!r || !r.uid) return;
+        if (!crevMyUid()){ alertMock("ブロックするにはログインが必要です。マイページからGoogleでログインしてください。"); return; }
+        if (!confirm("このユーザーをブロックしますか？\nこのユーザーのレビューが、あなたの画面に表示されなくなります。")) return;
+        if (__blockUser(r.uid, r.username ? "@" + r.username : "")) showSylToast("ブロックしました。このユーザーの投稿は表示されなくなります");
+      }
+
       /* ================= 科目レビュー（2026-11-24 実装・段階1=端末内） =================
          設計: files/review-system-spec-2026-11-24.md
          - 必須は星3軸（楽単度・内容充実度・おすすめ度）だけ。星の下のボタンで即投稿できる
@@ -16158,7 +16634,7 @@ function __splitGrading(rows){
           /* Firestore の実レビューを表示する。自分の分は Firestore 側にあれば
              そちらを優先する（重複表示の防止） */
           var myUid = crevMyUid();
-          remote.forEach(function(r){ if (!crevReported[r.id]) out.push(r); });
+          remote.forEach(function(r){ if (!crevReported[r.id] && !__isBlockedUid(r.uid)) out.push(r); });
           myReviews.forEach(function(r){
             if (crevKey(r.code, r.teacher) !== k || crevReported[r.id]) return;
             var dup = false;
@@ -16468,7 +16944,8 @@ function __splitGrading(rows){
               stars3 +
               (r.comment ? '<div class="txt">' + esc(r.comment) + '</div>' : '') +
               ((r.tags && r.tags.length) ? '<div class="tags">' + r.tags.map(function(t){ return '<span class="crv-ctag">' + esc(t) + '</span>'; }).join("") + '</div>' : '') +
-              '<div class="acts"><button type="button" class="crv-help' + (crevHelpOn(r) ? " on" : "") + '" data-crhelp="' + r.id + '">参考になった ' + help + '</button></div></div>';
+              '<div class="acts"><button type="button" class="crv-help' + (crevHelpOn(r) ? " on" : "") + '" data-crhelp="' + r.id + '">参考になった ' + help + '</button>' +
+              ((r.remote && r.uid && crevMyUid() && r.uid !== crevMyUid()) ? '<button type="button" class="crv-dots" data-crmenu="' + esc(r.id) + '" aria-label="通報・ブロック">…</button>' : '') + '</div></div>';
           });
         }
         h += '</div>';
@@ -16493,6 +16970,14 @@ function __splitGrading(rows){
         sec.querySelectorAll("[data-crhelp]").forEach(function(b){
           b.addEventListener("click", function(){
             crevToggleHelpful(b.getAttribute("data-crhelp"), c);
+          });
+        });
+        sec.querySelectorAll("[data-crmenu]").forEach(function(b){
+          b.addEventListener("click", function(){
+            var id = b.getAttribute("data-crmenu");
+            var target = null;
+            crevAllFor(c.code, c.teacher).forEach(function(x){ if (x.id === id) target = x; });
+            if (target) __openReviewMenu(target);
           });
         });
         var wt = sec.querySelector(".crv-write-top");
@@ -16747,6 +17232,10 @@ function __splitGrading(rows){
         var c = crvForm.course;
         var ta = document.getElementById("crv-comment");
         if (ta) crvForm.comment = ta.value;
+        if (__ngHit(crvForm.line) || __ngHit(crvForm.comment)){
+          alertMock("不適切な表現が含まれているため投稿できません");
+          return;
+        }
         var fac = "";
         var nen = "";
         try {
@@ -19645,7 +20134,7 @@ html, body{ overflow-x:hidden !important; }
          ============================================================ */
       import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
       import { getAuth, initializeAuth, browserLocalPersistence, GoogleAuthProvider, OAuthProvider, signInWithPopup, signInWithCredential, signOut, onAuthStateChanged, reauthenticateWithPopup, reauthenticateWithCredential } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-      import { initializeFirestore, doc, getDoc, setDoc, deleteDoc, deleteField, serverTimestamp, collection, query, where, orderBy, startAt, endAt, limit, getDocs, getCountFromServer, increment } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+      import { initializeFirestore, doc, getDoc, setDoc, addDoc, deleteDoc, deleteField, serverTimestamp, collection, query, where, orderBy, startAt, endAt, limit, getDocs, getCountFromServer, increment } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
       const firebaseConfig = {
         apiKey: "AIzaSyD7W4XyPRR77-h8DN4ql4sZropqHPm56og",
@@ -20474,6 +20963,86 @@ html, body{ overflow-x:hidden !important; }
           }
         };
 
+        /* ---------- Guideline 1.2 対策ブリッジ（2026-12-19） ----------
+           ・__fbSaveTermsAgreed：規約同意を users/{uid}.termsAgreedAt に記録。
+           ・__fbReportReview：通報を reports コレクションへ新規作成する。
+             結果は { ok } で返し、本体側が成否をトーストで伝える。
+           ・ブロック：users/{uid}/blockedUsers/{targetUid} の読み書き。
+             読み込み結果は本体側の window.__fbSetBlockedUsers へ渡す。 */
+        window.__fbSaveTermsAgreed = async () => {
+          const acct = window.__fbAccount;
+          if (!acct) return { ok: false, reason: "error" };
+          try {
+            await setDoc(doc(db, "users", acct.uid), { termsAgreedAt: serverTimestamp() }, { merge: true });
+            return { ok: true };
+          } catch (e) {
+            console.warn("利用規約の同意日時の保存に失敗しました", e);
+            return { ok: false, reason: "error" };
+          }
+        };
+
+        window.__fbReportReview = async (info) => {
+          const acct = window.__fbAccount;
+          if (!acct || !info || !info.targetUid) return { ok: false, reason: "error" };
+          try {
+            await addDoc(collection(db, "reports"), {
+              reviewId: info.reviewId || "",
+              courseCode: info.courseCode || "",
+              targetUid: info.targetUid,
+              reporterUid: acct.uid,
+              createdAt: serverTimestamp(),
+              status: "open"
+            });
+            return { ok: true };
+          } catch (e) {
+            console.warn("通報の送信に失敗しました", e);
+            return { ok: false, reason: "error" };
+          }
+        };
+
+        window.__fbLoadBlockedUsers = async () => {
+          const acct = window.__fbAccount;
+          if (!acct) {
+            if (typeof window.__fbSetBlockedUsers === "function") { try { window.__fbSetBlockedUsers(null); } catch (e) {} }
+            return;
+          }
+          try {
+            const snap = await getDocs(collection(db, "users", acct.uid, "blockedUsers"));
+            const list = [];
+            snap.forEach((d) => { const v = d.data() || {}; list.push({ uid: d.id, name: v.name || "" }); });
+            if (typeof window.__fbSetBlockedUsers === "function") window.__fbSetBlockedUsers(list);
+          } catch (e) {
+            console.warn("ブロックリストの読み込みに失敗しました", e);
+          }
+        };
+
+        window.__fbBlockUser = async (targetUid, name) => {
+          const acct = window.__fbAccount;
+          if (!acct || !targetUid) return { ok: false, reason: "error" };
+          try {
+            await setDoc(doc(db, "users", acct.uid, "blockedUsers", targetUid), {
+              name: name || "",
+              createdAt: serverTimestamp()
+            });
+            return { ok: true };
+          } catch (e) {
+            console.warn("ブロックの保存に失敗しました", e);
+            return { ok: false, reason: "error" };
+          }
+        };
+
+        window.__fbUnblockUser = async (targetUid) => {
+          const acct = window.__fbAccount;
+          if (!acct || !targetUid) return { ok: false, reason: "error" };
+          try {
+            await deleteDoc(doc(db, "users", acct.uid, "blockedUsers", targetUid));
+            return { ok: true };
+          } catch (e) {
+            console.warn("ブロック解除に失敗しました", e);
+            return { ok: false, reason: "error" };
+          }
+        };
+
         /* ---------- プロフィール（自己紹介・アイコン画像）の保存ブリッジ（第42弾） ----------
            プロフィール編集の保存時に本体側から呼ばれる。自分の users/{uid} に
            bio / iconImg を merge 保存する。iconImg は本体側で圧縮済みの
@@ -20676,6 +21245,11 @@ html, body{ overflow-x:hidden !important; }
         window.__fbSaveReview = async (r) => {
           const acct = window.__fbAccount;
           if (!acct || !r || !r.code) return;
+          /* Guideline 1.2 対策：NGワードの最終確認（UI側でも投稿前に弾く） */
+          if (typeof window.__ngHit === "function" && (window.__ngHit(r.line || "") || window.__ngHit(r.comment || ""))) {
+            console.warn("不適切な表現が含まれているため、レビューの保存を中止しました");
+            return;
+          }
           try {
             await setDoc(doc(db, "reviews", revDocId(acct.uid, r)), {
               courseCode: r.code,
@@ -21747,6 +22321,8 @@ html, body{ overflow-x:hidden !important; }
 
         const loginBtn = el("btn-google-login");
         if (loginBtn) loginBtn.addEventListener("click", async () => {
+          /* Guideline 1.2 対策：利用規約に同意するまでログインを開始しない */
+          if (typeof window.__termsGateCheck === "function" && !window.__termsGateCheck()) return;
           setLoginStatus("Googleのログイン画面を開いています…");
           try {
             if (isNativeApp()) {
@@ -21778,6 +22354,8 @@ html, body{ overflow-x:hidden !important; }
            同じ status 表示で出す。 */
         const appleLoginBtn = el("btn-apple-login");
         if (appleLoginBtn) appleLoginBtn.addEventListener("click", async () => {
+          /* Guideline 1.2 対策：利用規約に同意するまでログインを開始しない */
+          if (typeof window.__termsGateCheck === "function" && !window.__termsGateCheck()) return;
           setLoginStatus("Appleのログイン画面を開いています…");
           try {
             if (isNativeApp()) {
