@@ -1,5 +1,6 @@
 import UIKit
 import Capacitor
+import WebKit
 
 @UIApplicationMain
 class AppDelegate: UIResponder, UIApplicationDelegate {
@@ -7,7 +8,19 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     var window: UIWindow?
 
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
-        // Override point for customization after application launch.
+        // master42（全大学統一対策・駒澤で実績）：ビルドが変わった初回起動で
+        // WebView のキャッシュ（ディスク＋メモリ）だけを消す。古い Web
+        // リソースが残って「更新したのに変わらない」になるのを防ぐ。
+        // localStorage / Cookie / Firebase 認証には一切触れない
+        // （WKWebsiteDataTypeLocalStorage と Cookies は対象に含めない）。
+        let currentBuild = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? ""
+        let defaults = UserDefaults.standard
+        if defaults.string(forKey: "mikata.lastBuild") != currentBuild {
+            defaults.set(currentBuild, forKey: "mikata.lastBuild")
+            let types: Set<String> = [WKWebsiteDataTypeDiskCache, WKWebsiteDataTypeMemoryCache]
+            WKWebsiteDataStore.default().removeData(ofTypes: types, modifiedSince: Date(timeIntervalSince1970: 0)) { }
+            URLCache.shared.removeAllCachedResponses()
+        }
         return true
     }
 

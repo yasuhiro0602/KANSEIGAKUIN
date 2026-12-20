@@ -6851,6 +6851,7 @@ html.app-standalone body{ overscroll-behavior:none; -webkit-touch-callout:none; 
             </div>
             
             <div style="text-align:center;padding:20px 0 8px;font-size:12px;color:#8a8a95"><a href="terms.html" style="color:#8a8a95;text-decoration:none">利用規約</a><span style="margin:0 10px;color:#c9c9d1">|</span><a href="privacy.html" style="color:#8a8a95;text-decoration:none">プライバシーポリシー</a></div>
+            <div id="me-webver" style="text-align:center;font-size:11px;color:#8a8a95;padding:2px 0 12px">Web master42-4f9c</div>
             
           </div>
 
@@ -19661,6 +19662,16 @@ function __splitGrading(rows){
           else TT_SHOW_SAT = COURSES.some(function(c){ return isPlaced(c) && c.day === 5; });
           if (typeof d.ttShowOd === "boolean") TT_SHOW_OD = d.ttShowOd;
           else TT_SHOW_OD = COURSES.some(function(c){ return isPlaced(c) && c.period === 8; });
+        } catch (e) {}
+        try {
+          /* master42：保存値の固定化の救済（全大学統一点検）。ttShowOd /
+             ttShowSat の保存値が false に固定されていると、登録済みの
+             オンデマ科目（period 8）・土曜科目（day 5）がグリッドに
+             出ないままになる。配置済み科目がある場合はデータ側を正として
+             表示を強制する（科目が無ければ保存値のまま＝本人の設定を尊重）。
+             ttMaxP は保存値 5 以外は常に再導出されるため固定化しない（点検済み） */
+          if (!TT_SHOW_OD && COURSES.some(function(c){ return isPlaced(c) && c.period === 8; })) TT_SHOW_OD = true;
+          if (!TT_SHOW_SAT && COURSES.some(function(c){ return isPlaced(c) && c.day === 5; })) TT_SHOW_SAT = true;
         } catch (e) {}
         try { if (Array.isArray(d.tasks)) __repArr(tasks, d.tasks); } catch (e) {}
         try { if (Array.isArray(d.taskHistory)) __repArr(taskHistory, d.taskHistory); } catch (e) {}
