@@ -3761,7 +3761,15 @@ html[data-appearance="light"] .pd-act-del{ background:#fbe0e4; color:#93303f; }
 .tk2-expired .tk2-card{ margin-top:8px; flex:none; }
 #task-list .task-expired-actions{ flex:1 1 100%; }
 </style><style id="task-kind">.tk2-test-badge{ display:inline-block; font-size:10px; font-weight:800; color:#fff; background:var(--app-ink); border-radius:6px; padding:2px 6px; margin-left:6px; vertical-align:2px; } .tk2-rep-badge{ display:inline-block; font-size:10px; font-weight:800; color:var(--claret); border:1.5px solid var(--claret); border-radius:6px; padding:1px 5px; margin-left:6px; vertical-align:2px; }</style><style id="pf-times-fix">.pf-times > div{ min-width:0; } .pf-times input[type="date"], .pf-times input[type="time"]{ min-width:0; max-width:100%; -webkit-appearance:none; appearance:none; } #sheet-task input[type="time"]{ border:1px solid var(--app-line); background:var(--app-card); }</style><style id="course-head-compact">#sheet-course .sheet-head{ display:none; } #sheet-course .v2-grab{ position:absolute; top:8px; left:50%; transform:translateX(-50%); z-index:6; margin-top:0; background:rgba(255,255,255,.55); } #course-body{ padding-top:0; }</style><style id="room-chip">#tt-grid .cell.course .room, #sheet-friend .cell.course .room, #view-admin-user .cell.course .room{ background:rgba(255,255,255,.30) !important; background:color-mix(in srgb, currentColor 24%, transparent) !important; border-radius:6px !important; padding:1px 6px !important; }</style><style id="room-oneline">#tt-grid .cell.course .room, #sheet-friend .cell.course .room, #view-admin-user .cell.course .room{ display:block !important; width:fit-content !important; max-width:calc(100% - 10px) !important; white-space:nowrap !important; overflow:hidden !important; text-overflow:ellipsis !important; box-sizing:border-box !important; }</style><style id="room-none-center">/* room-none-center (2026-12-20): 教室なし（「未定」）のチップだけ、セル幅いっぱいに広げて左右の余白を均等にし、文字を中央に置く（本人指示「真ん中にして、左右の余白を均等にして」）。教室ありのチップは従来どおり左下・fit-content のまま一切変えない。room-oneline の !important 群より詳細度で勝つよう .none を付けたセレクタで指定する */
-#tt-grid .cell.course .room.none{ left:5px !important; right:5px !important; width:auto !important; max-width:none !important; text-align:center !important; }</style><style id="friend-grid-fix">#sheet-friend .cell.course .cn, #view-admin-user .cell.course .cn{ display:block !important; -webkit-line-clamp:unset !important; -webkit-box-orient:unset !important; overflow:visible !important; }</style><style id="friend-size-fix">/* friend-size-fix (2026-12-20): 友達の時間割グリッドを自分の時間割と同じ寸法に揃える（本人基準「自分の時間割を見ているときと同じサイズ」）。行テンプレートとグリッド高は friendWeekGridHTML が renderTT の作法でインライン指定する（OD行なしぶん差し引き済み）。ここでは列幅・gap・文字サイズ・セルの縦位置を #tt-grid の実効値に合わせる。左右の -23px は、シート側の横余白（.screen 16px＋.panel 16px＋枠1px）と自分の #view-tt 横パディング（10px）の差で、グリッドの左右端＝列幅が自分のグリッドと一致する。 */
+#tt-grid .cell.course .room.none{ left:5px !important; right:5px !important; width:auto !important; max-width:none !important; text-align:center !important; }</style><style id="maxp-spill-guard">/* maxp-spill-guard (2026-12-20): セルサイズ上智統一の条件「文字のこぼれがないように」。標準状態（5限まで＝上智と同一寸法）では一切効かない。6・7限まで展開したときだけ、セル高に対してタイトル行数が過大になる画面高で line-clamp を掛け、科目名がセル枠の外へこぼれるのを防ぐ。友達グリッドも同じ展開状態では同じガードを掛け、自分の時間割と表示を揃える */
+@media (max-height: 720px){
+  #tt-grid.gx7 .cell .cn, #sheet-friend .tt.gx7 .cell .cn{ display:-webkit-box !important; -webkit-line-clamp:3 !important; -webkit-box-orient:vertical !important; overflow:hidden !important; }
+  #tt-grid.gx6 .cell .cn, #sheet-friend .tt.gx6 .cell .cn{ display:-webkit-box !important; -webkit-line-clamp:5 !important; -webkit-box-orient:vertical !important; overflow:hidden !important; }
+}
+@media (min-height: 721px){
+  #tt-grid.gx7 .cell .cn, #sheet-friend .tt.gx7 .cell .cn{ display:-webkit-box !important; -webkit-line-clamp:6 !important; -webkit-box-orient:vertical !important; overflow:hidden !important; }
+  #tt-grid.gx6 .cell .cn, #sheet-friend .tt.gx6 .cell .cn{ display:-webkit-box !important; -webkit-line-clamp:7 !important; -webkit-box-orient:vertical !important; overflow:hidden !important; }
+}</style><style id="friend-grid-fix">#sheet-friend .cell.course .cn, #view-admin-user .cell.course .cn{ display:block !important; -webkit-line-clamp:unset !important; -webkit-box-orient:unset !important; overflow:visible !important; }</style><style id="friend-size-fix">/* friend-size-fix (2026-12-20): 友達の時間割グリッドを自分の時間割と同じ寸法に揃える（本人基準「自分の時間割を見ているときと同じサイズ」）。行テンプレートとグリッド高は friendWeekGridHTML が renderTT の作法でインライン指定する（OD行なしぶん差し引き済み）。ここでは列幅・gap・文字サイズ・セルの縦位置を #tt-grid の実効値に合わせる。左右の -23px は、シート側の横余白（.screen 16px＋.panel 16px＋枠1px）と自分の #view-tt 横パディング（10px）の差で、グリッドの左右端＝列幅が自分のグリッドと一致する。 */
 #sheet-friend .tt{ gap:2px; margin-left:-23px; margin-right:-23px; }
 #sheet-friend .cell.course{ justify-content:center; }
 #sheet-friend .cell.course .cn{ font-size:11px !important; font-weight:800; line-height:1.22; }
@@ -9380,7 +9388,7 @@ window.__loadScriptOnce = function(src){
          第20弾：土曜・オンデマのトグルは fullstate に保持する（ttMaxP と同じ経路）。
          保存値が無い初回だけ、配置済み科目（土曜＝day 5／オンデマ＝period 7）が
          あれば ON を初期値にして、置いた科目が黙って消えて見える事故を防ぐ。 */
-      var TT_MAXP = 7;      /* 表示する最大の時限（4 / 5 / 6） */
+      var TT_MAXP = 5;      /* 表示する最大の時限（初期表示は上智と同じ5。6・7限は設定または自動展開で表示） */
       var TT_SHOW_OD = true; /* オンデマンド行の表示 */
       var TT_SHOW_SAT = false; /* 土曜日の表示（第20弾。初回は復元時に配置から初期化） */
       /* Part1 A: semantic break hints only (not a display-name field — the formal
@@ -9455,6 +9463,10 @@ window.__loadScriptOnce = function(src){
         });
         if (TT_SHOW_OD) rows.push("minmax(72px,.72fr)");
         g.style.gridTemplateRows = rows.join(" ");
+        /* 展開状態をクラスで持ち、短い画面＋多行展開時のタイトルこぼれ防止
+           （maxp-spill-guard）に使う。通常状態（5限まで）では付かない */
+        g.classList.toggle("gx6", TT_MAXP === 6);
+        g.classList.toggle("gx7", TT_MAXP >= 7);
         var visDays = TT_SHOW_SAT ? [0,1,2,3,4,5] : [0,1,2,3,4];
         g.style.gridTemplateColumns = "28px repeat(" + visDays.length + ",minmax(0,1fr))";
         var html = "<div></div>";
@@ -13231,17 +13243,37 @@ function __splitGrading(rows){
         /* 行構成とグリッド高は自分の時間割（renderTT）と同一の作法で揃える
            （2026-12-20・本人基準「自分の時間割と同じサイズ」）。
            行: 先頭22px＋時限1fr（2限の後に昼休み18px）。オンデマンド行は
-           共有データに無いため持たず、その分（72px＋gap 2px）をグリッド高
-           から差し引く。高さの基準値 181.5px は自分のグリッド実高
-           （100svh − 181.5px、390×844／390×667 の実測で一致）から引いた。 */
+           共有データに無いため持たず、その分（OD行の実高＋gap 2px）を、
+           自分のグリッドの実描画高から差し引く（下の fheight 算出を参照。
+           旧・固定値方式は行数や OD 行高が変わるとずれるため廃止した） */
         var frows = ["22px"];
         PERIODS.forEach(function(p){
           if (p.n > TT_MAXP) return;
           frows.push("1fr");
           if (p.n === 2) frows.push("18px");
         });
-        var fheight = TT_SHOW_OD ? "calc(100svh - 255.5px)" : "calc(100svh - 181.5px)";
-        var html = '<div class="tt" role="grid" aria-label="' + esc(f.name) + 'の週間時間割" style="grid-template-columns:28px repeat(' + visDays.length + ',minmax(0,1fr));grid-template-rows:' + frows.join(" ") + ";height:" + fheight + '">';
+        /* 高さは自分のグリッドの実描画高から引く（2026-12-20 修正）：旧方式の固定値
+           （100svh - 255.5px）は「7行＋OD行が下限72px」のときの実測で較正したもので、
+           上智統一で初期表示が5限までになり OD 行の高さが変わると友達セルだけ
+           縮んでしまった。実物追従なら行数・画面高・OD行高の変化に自動で一致する */
+        var fheight = null;
+        try {
+          var __og = document.getElementById("tt-grid");
+          if (__og){
+            var __oh = __og.getBoundingClientRect().height;
+            if (__oh > 0){
+              var __od = 0;
+              if (TT_SHOW_OD){
+                var __comp = window.getComputedStyle(__og).gridTemplateRows.split(" ");
+                var __last = parseFloat(__comp[__comp.length - 1]);
+                if (!isNaN(__last)) __od = __last + 2; /* OD行＋gap。友達側には OD 行が無い */
+              }
+              fheight = (__oh - __od) + "px";
+            }
+          }
+        } catch (e) {}
+        if (!fheight) fheight = TT_SHOW_OD ? "calc(100svh - 255.5px)" : "calc(100svh - 181.5px)";
+        var html = '<div class="tt' + (TT_MAXP === 6 ? " gx6" : TT_MAXP >= 7 ? " gx7" : "") + '" role="grid" aria-label="' + esc(f.name) + 'の週間時間割" style="grid-template-columns:28px repeat(' + visDays.length + ',minmax(0,1fr));grid-template-rows:' + frows.join(" ") + ";height:" + fheight + '">';
         html += "<div></div>";
         visDays.forEach(function(i){
           var hd = parseDateStr(dateStrForWeekday(i, 0));
@@ -19469,7 +19501,13 @@ function __splitGrading(rows){
             localStorage.setItem("kwansei-mikata-av-mig1", "1");
           }
         } catch (e) {}
-        try { if (typeof d.ttMaxP === "number") TT_MAXP = d.ttMaxP; } catch (e) {}
+        try {
+          /* 上智と同じ復元規則（2026-12-20・セルサイズを上智に統一）：保存値が5なら5。
+             それ以外は配置済み科目から自動展開する（6・7限の科目を入れていれば
+             その限まで広がる。入れていなければ5限まで＝上智と同じセルサイズ） */
+          if (typeof d.ttMaxP === "number" && d.ttMaxP === 5) TT_MAXP = 5;
+          else { var __mxp = 5; COURSES.forEach(function(c){ if (isPlaced(c) && c.period > __mxp && c.period <= 7) __mxp = c.period; }); TT_MAXP = __mxp; }
+        } catch (e) {}
         try {
           /* 第20弾：土曜・オンデマ行トグルの復元。保存値があればそれに従う。
              無い（この版の初回）場合は、ここまでに復元済みの配置から初期値を
