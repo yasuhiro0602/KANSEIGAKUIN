@@ -4027,7 +4027,7 @@ html.app-standalone body{ overscroll-behavior:none; -webkit-touch-callout:none; 
               <button class="abar-btn" id="btn-ttset" aria-label="時間割の設定を開く"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.51 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.24.6.86 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z"/></svg></button>
             </div>
             <div id="announce-banner" hidden></div>
-            <div class="next-strip" style="display:none" aria-label="次の授業"><span class="ns-main" id="ns-main"></span><span class="ns-time" id="ns-time"></span><span class="geo-chip" id="geo-chip" role="status" aria-label="現在地：西宮上ケ原キャンパスにいます" hidden style="display:none"><i aria-hidden="true"></i>西宮上ケ原キャンパスにいます</span></div>
+            <div class="next-strip" style="display:none" aria-label="次の授業"><span class="ns-main" id="ns-main"></span><span class="ns-time" id="ns-time"></span></div>
             <div class="tt-dash" id="tt-week-changes" hidden></div>
             <div class="tt-dash" id="tt-deadlines" hidden></div>
             <div class="tt" id="tt-grid" role="grid" aria-label="週間時間割"></div>
@@ -9907,32 +9907,38 @@ window.__loadScriptOnce = function(src){
           time.style.display = timeText ? "" : "none";
           if (subject && main.parentElement) main.parentElement.style.display = "";
         }
-        if (TODAY_IDX < 0){
-          setStrip("今日の授業はありません", "");
+        function hideStrip(){
+          setStrip("", "");
+          if (main.parentElement) main.parentElement.style.display = "none";
           setNsTarget(null);
+        }
+        /* バーの表示は「限＋教室番号」だけ（康裕指示 2026-12-20：授業名・時刻・キャンパス内表示など今書いてあるものは全部出さない。出す授業が無いときはバー自体を出さない） */
+        function stripLabel(c){
+          var chg = effChange(c.code, dateStrForWeekday(TODAY_IDX, 0));
+          var roomTxt = (chg && chg.type === "room") ? chg.newRoom : c.room;
+          var room = String(roomTxt || "").trim();
+          var head = (c.period === 8 || (typeof isOnDemandRec === "function" && isOnDemandRec(c))) ? "オンデマンド" : (c.period + "限");
+          return room ? head + " " + room : head;
+        }
+        if (TODAY_IDX < 0){
+          hideStrip();
           return;
         }
         var nowP = periodNow();
         if (nowP !== null){
           var c0 = courseAt(TODAY_IDX, nowP);
-          var p0 = PERIODS[nowP - 1];
           if (c0){
-            var chg0 = effChange(c0.code, dateStrForWeekday(TODAY_IDX, 0));
-            setStrip(cellNameTrim(dispTitle(c0)) + (chg0 && chg0.type === "cancel" ? "（休講）" : ""), DAYS[TODAY_IDX] + nowP + "限 " + p0.s + "–" + p0.e);
+            setStrip(stripLabel(c0), "");
             setNsTarget(c0);
             return;
           }
         }
         var nx = findNext(TODAY_IDX, mins);
         if (!nx){
-          var anyToday = false;
-          for (var pi = 1; pi <= TT_MAXP; pi++){ if (courseAt(TODAY_IDX, pi)){ anyToday = true; break; } }
-          if (!anyToday){ for (var oi = 0; oi < COURSES.length; oi++){ var oc = COURSES[oi]; if (oc && oc.period === 8 && oc.day === TODAY_IDX && oc.term === TT_TERM && coursePlaced(oc.code)){ anyToday = true; break; } } }
-          if (anyToday) setStrip("今日の授業は終わりました", ""); else { setStrip("", ""); if (main.parentElement) main.parentElement.style.display = "none"; }
-          setNsTarget(null);
+          hideStrip();
           return;
         }
-        setStrip(cellNameTrim(dispTitle(nx.c)), DAYS[nx.c.day] + nx.c.period + "限 " + nx.p.s);
+        setStrip(stripLabel(nx.c), "");
         setNsTarget(nx.c);
       }
 
