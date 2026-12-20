@@ -4449,7 +4449,6 @@ html.app-standalone body{ overscroll-behavior:none; -webkit-touch-callout:none; 
               <div class="rev-gate-t">口コミはログインすると見られます</div>
               <p class="rev-gate-p">他の学生が書いた授業の口コミを見るには、<span style="white-space:nowrap">ログイン</span>が必要です。</p>
               <div class="rev-gate-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>ログインは約5秒で終わります</div>
-              <label class="terms-agree"><input type="checkbox" class="terms-agree-chk"><span><a href="terms.html">利用規約</a>に同意する</span></label>
               <button class="rev-gate-btn" id="rev-gate-btn" type="button"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.9-.1-1.5-.3-2.2H12v4.3h6.5c-.1 1.1-.8 2.7-2.4 3.8l3.7 2.9c2.3-2.1 3.7-5.2 3.7-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 5.9-1.1 7.9-2.9l-3.7-2.9c-1 .7-2.4 1.2-4.2 1.2-3.2 0-5.9-2.1-6.8-5.1L1.3 17.2C3.3 21.2 7.3 24 12 24z"/><path fill="#FBBC05" d="M5.2 14.3c-.2-.7-.4-1.5-.4-2.3s.1-1.6.4-2.3L1.3 6.8C.5 8.4 0 10.1 0 12s.5 3.6 1.3 5.2l3.9-2.9z"/><path fill="#EA4335" d="M12 4.7c1.8 0 3 .8 3.7 1.4l3.3-3.2C17.9 1.1 15.2 0 12 0 7.3 0 3.3 2.8 1.3 6.8l3.9 2.9c.9-2.9 3.6-5 6.8-5z"/></svg>Googleでログイン</button><p style="margin-top:10px;text-align:center;font-size:12px;line-height:1.7;color:#8a8a95">ログインすると、<a href="terms.html" style="color:#8a8a95;text-decoration:underline">利用規約</a>および<a href="privacy.html" style="color:#8a8a95;text-decoration:underline">プライバシーポリシー</a>に同意したものとみなします</p>
             </div>
             <div class="rev-wrap">
@@ -5832,7 +5831,7 @@ html.app-standalone body{ overscroll-behavior:none; -webkit-touch-callout:none; 
                 <button type="button" class="map-zoom-btn" data-kwzoom="sheet">拡大表示</button>
                 <p class="kw-map-sel" id="sheet-map-info"></p>
                 <div id="sheet-map-links" style="margin-top:12px"></div>
-                <p class="src-note" style="margin-top:10px">地図は関西学院大学公式キャンパスマップ（イラスト）です。建物マーカーと現在地ピンはイラスト上の位置に合わせています。</p>
+                <p class="src-note" style="margin-top:10px">地図はイラストマップです。建物マーカーと現在地ピンはイラスト上の位置に合わせています。</p>
               </div>
             </div>
           </div>
@@ -6645,12 +6644,7 @@ html.app-standalone body{ overscroll-behavior:none; -webkit-touch-callout:none; 
               <button type="button" class="profile-edit-btn" id="btn-profile-edit"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>プロフィールを編集</button>
             </div>
             <style id="ug12-style">
-              /* Guideline 1.2 対策：規約同意チェック／レビューの通報・ブロック */
-              .terms-agree{ display:flex; align-items:flex-start; gap:8px; font-size:13.5px; line-height:1.6; color:var(--app-ink); background:var(--app-card); border:1px solid var(--app-line); border-radius:10px; padding:9px 11px; margin:12px 0 2px; cursor:pointer; text-align:left; }
-              .terms-agree input{ width:19px; height:19px; margin:1px 0 0; flex:none; accent-color:#002D72; cursor:pointer; }
-              .terms-agree a{ color:var(--claret); text-decoration:underline; }
-              .terms-agree.need{ outline:2px solid #d33; outline-offset:1px; background:#fff3f3; }
-              .rev-gate .terms-agree{ width:100%; max-width:300px; box-sizing:border-box; }
+              /* Guideline 1.2 対策：レビューの通報・ブロック */
               .crv-card .acts .crv-dots{ margin-left:auto; background:none; border:0; font-size:19px; font-weight:900; line-height:1; color:var(--app-sub); cursor:pointer; padding:2px 9px; font-family:inherit; }
               #ug-menu{ position:fixed; inset:0; background:rgba(0,0,0,.45); z-index:3000; display:flex; align-items:flex-end; justify-content:center; }
               #ug-menu[hidden]{ display:none; }
@@ -6676,7 +6670,6 @@ html.app-standalone body{ overscroll-behavior:none; -webkit-touch-callout:none; 
               <h3>アカウント</h3>
               <div id="fb-logged-out">
                 <p>Googleアカウントでログインすると、あなたの @ID とQRコードが本物になります。@ID を伝えたりQRコードを見せたりして、実際に友だちとつながれるようになります。</p>
-                <label class="terms-agree"><input type="checkbox" class="terms-agree-chk"><span><a href="terms.html">利用規約</a>に同意する</span></label>
                 <div class="fb-login-row">
                   <button type="button" class="profile-edit-btn" id="btn-google-login"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.9-.1-1.5-.3-2.2H12v4.3h6.5c-.1 1.1-.8 2.7-2.4 3.8l3.7 2.9c2.3-2.1 3.7-5.2 3.7-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 5.9-1.1 7.9-2.9l-3.7-2.9c-1 .7-2.4 1.2-4.2 1.2-3.2 0-5.9-2.1-6.8-5.1L1.3 17.2C3.3 21.2 7.3 24 12 24z"/><path fill="#FBBC05" d="M5.2 14.3c-.2-.7-.4-1.5-.4-2.3s.1-1.6.4-2.3L1.3 6.8C.5 8.4 0 10.1 0 12s.5 3.6 1.3 5.2l3.9-2.9z"/><path fill="#EA4335" d="M12 4.7c1.8 0 3 .8 3.7 1.4l3.3-3.2C17.9 1.1 15.2 0 12 0 7.3 0 3.3 2.8 1.3 6.8l3.9 2.9c.9-2.9 3.6-5 6.8-5z"/></svg>Googleでログイン</button>
                   <button type="button" class="fb-apple-btn" id="btn-apple-login"><svg viewBox="0 0 384 512" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z"/></svg>Appleでサインイン</button>
@@ -8230,7 +8223,7 @@ window.__loadScriptOnce = function(src){
          建物形状・位置は OpenStreetMap（ODbL、© OpenStreetMap contributors）。
          データは map-data.js をマップ初回表示時に遅延読込する（起動を重くしない）。
          2026-12-19: ユーザーが採用した公式イラストマップ画像をステージに
-         埋め込む方式へ変更（map-illus.js、関西学院大学公式キャンパスマップ）。
+         埋め込む方式へ変更（map-illus.js、康裕提供の生成イラスト。公式マップではないため出典表記なし＝2026-12-20指示）。
          イラスト上にマーカーを持たない建物は、マップタブの一覧に出さず、
          教室検索・授業詳細から対象になった場合も大阪梅田と同じ
          「マップ未対応」の扱いにする（2026-12-19 康裕指示）。推測のピンは置かない。
@@ -8389,7 +8382,7 @@ window.__loadScriptOnce = function(src){
         var ill = kwIllus(campus);
         if (!ill) return null;
         var out = ['<div class="kw-illus">'];
-        out.push('<img src="' + ill.img + '" alt="' + esc(campus) + 'キャンパス公式マップ">');
+        out.push('<img src="' + ill.img + '" alt="' + esc(campus) + 'キャンパスマップ（イラスト）">');
         var markers = ill.markers || {};
         Object.keys(markers).forEach(function(name){
           kwIllusMarker(campus, name).forEach(function(p){
@@ -8406,7 +8399,6 @@ window.__loadScriptOnce = function(src){
             out.push('<div class="kw-me" style="left:' + pt[0].toFixed(1) + '%;top:' +
                      pt[1].toFixed(1) + '%" aria-hidden="true"></div>');
         }
-        out.push('<span class="kw-illus-src">関西学院大学公式キャンパスマップ</span>');
         out.push('</div>');
         return out.join("");
       }
@@ -16426,11 +16418,12 @@ function __splitGrading(rows){
       }
 
       /* ================= Guideline 1.2 対策（2026-12-19） =================
-         (1) 規約同意ゲート：ログイン画面（口コミゲート／マイページ）の
-             チェックボックスに同意するまで、連携モジュールのサインイン
-             ハンドラが window.__termsGateCheck() で止める。同意は端末の
-             localStorage（kw_terms_agreed_v1）に保持し、ログイン中は
-             users/{uid}.termsAgreedAt にも記録する（ブリッジ経由）。
+         (1) 規約同意：当初置いたチェックボックス式ゲートは
+             2026-12-19 に撤去した（上智・法政には無い仕組みのため）。
+             現在はログインボタンの下の「ログインすると、利用規約
+             およびプライバシーポリシーに同意したものとみなします」
+             の文言のみとし、ログイン済みユーザーの termsAgreedAt を
+             記録するだけ（ブリッジ経由。ログインの可否には関与しない）。
          (2) 通報：他人のレビューの「…」メニューから reports コレクションへ
              記録する（ブリッジ __fbReportReview）。
          (3) ブロック：users/{uid}/blockedUsers/{targetUid} に保存し、
@@ -16453,33 +16446,12 @@ function __splitGrading(rows){
       }
       window.__ngHit = __ngHit;
 
-      /* ---------- (1) 規約同意ゲート ---------- */
-      function __termsAgreed(){ try { return localStorage.getItem("kw_terms_agreed_v1") === "1"; } catch (e) { return false; } }
-      function __syncTermsChk(){ document.querySelectorAll(".terms-agree-chk").forEach(function(ch){ ch.checked = __termsAgreed(); }); }
-      function __setTermsAgreed(v){
-        try { if (v) localStorage.setItem("kw_terms_agreed_v1", "1"); else localStorage.removeItem("kw_terms_agreed_v1"); } catch (e) {}
-        __syncTermsChk();
-        ugMaybeSaveTerms();
-      }
-      window.__termsGateCheck = function(){
-        if (__termsAgreed()) return true;
-        try { showSylToast("利用規約への同意が必要です"); } catch (e) {}
-        var labels = document.querySelectorAll(".terms-agree");
-        labels.forEach(function(lb){ lb.classList.add("need"); });
-        setTimeout(function(){ labels.forEach(function(lb){ lb.classList.remove("need"); }); }, 2600);
-        for (var i = 0; i < labels.length; i++){
-          if (labels[i].offsetParent !== null){ try { labels[i].scrollIntoView({ block: "center", behavior: "smooth" }); } catch (e) {} break; }
-        }
-        return false;
-      };
-      document.querySelectorAll(".terms-agree-chk").forEach(function(ch){
-        ch.addEventListener("change", function(){ __setTermsAgreed(ch.checked); });
-      });
-      __syncTermsChk();
+      /* ---------- (1) 規約同意（ログイン＝同意とみなす） ---------- */
+      window.__termsGateCheck = function(){ return true; }; /* 撤去済みゲートの互換スタブ：常に通過し、ログインを止めることはない */
       var ugTermsSavedFor = "";
       function ugMaybeSaveTerms(){
         var uid = (window.__fbAccount && window.__fbAccount.uid) || "";
-        if (!uid || !__termsAgreed() || ugTermsSavedFor === uid) return;
+        if (!uid || ugTermsSavedFor === uid) return;
         if (typeof window.__fbSaveTermsAgreed !== "function") return;
         ugTermsSavedFor = uid;
         try {
@@ -22371,8 +22343,6 @@ html, body{ overflow-x:hidden !important; }
 
         const loginBtn = el("btn-google-login");
         if (loginBtn) loginBtn.addEventListener("click", async () => {
-          /* Guideline 1.2 対策：利用規約に同意するまでログインを開始しない */
-          if (typeof window.__termsGateCheck === "function" && !window.__termsGateCheck()) return;
           setLoginStatus("Googleのログイン画面を開いています…");
           try {
             if (isNativeApp()) {
@@ -22404,8 +22374,6 @@ html, body{ overflow-x:hidden !important; }
            同じ status 表示で出す。 */
         const appleLoginBtn = el("btn-apple-login");
         if (appleLoginBtn) appleLoginBtn.addEventListener("click", async () => {
-          /* Guideline 1.2 対策：利用規約に同意するまでログインを開始しない */
-          if (typeof window.__termsGateCheck === "function" && !window.__termsGateCheck()) return;
           setLoginStatus("Appleのログイン画面を開いています…");
           try {
             if (isNativeApp()) {
