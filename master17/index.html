@@ -4013,8 +4013,23 @@ html.app-standalone body{ overscroll-behavior:none; -webkit-touch-callout:none; 
         } catch (e) {}
         if (el && el.parentNode) el.parentNode.removeChild(el);
       }
-      window.__splashDone = hide;
-      window.__splashDoneFast = hide;
+      /* master39：スナップショット表示中は、状態が確定するまでスプラッシュを
+         保持する（__ttSnapHold）。起動直後に古い時間割が見えてから実データへ
+         切り替わる「最初開くと時間割が変わる」現象への対策。保持の上限は
+         tt-snap-boot 側の __ttSnapHoldUntil（表示から3.8秒）で、それを超えたら
+         通常どおり解除する。4秒の強制解除は従来どおり最後の保険。 */
+      var holdTimer = null;
+      function done(){
+        if (window.__ttSnapHold && Date.now() < (window.__ttSnapHoldUntil || 0)){
+          if (!holdTimer) holdTimer = setInterval(function(){
+            if (!window.__ttSnapHold || Date.now() >= (window.__ttSnapHoldUntil || 0)){ clearInterval(holdTimer); holdTimer = null; hide(); }
+          }, 100);
+          return;
+        }
+        hide();
+      }
+      window.__splashDone = done;
+      window.__splashDoneFast = done;
       if (el) el.addEventListener("click", hide);
       setTimeout(hide, 4000);
     })();
@@ -4095,10 +4110,12 @@ html.app-standalone body{ overscroll-behavior:none; -webkit-touch-callout:none; 
        スナップショットは描かずに破棄する。課題など無関係な変更では
        版数は変わらないので、その場合は描画してよい。本編の
        __ttDataVersion と同じ式で、fullstate から再計算する。 */
+    var snapFs = null, snapTerm = "autumn";
     var snapDv = (function(){
       try {
         var fs = JSON.parse(localStorage.getItem("kwansei-mikata-fullstate-v1::" + uid) || "null");
         if (!fs) return null;
+        snapFs = fs;
         var sem = null;
         try { sem = localStorage.getItem("kwansei-mikata-sem-v1"); } catch (e) {}
         var term = "autumn";
@@ -4107,6 +4124,7 @@ html.app-standalone body{ overscroll-behavior:none; -webkit-touch-callout:none; 
           else if (sem.indexOf("2026年度") === 0 && sem.indexOf("秋学期") >= 0) term = "autumn";
           else term = "";
         }
+        snapTerm = term;
         var pk = Object.keys(fs.placed || {}).sort();
         var parts = [term];
         parts.push(pk.map(function(k){ return k + "=" + (((fs.pseq || {})[k]) || 0); }).join(","));
@@ -4119,6 +4137,11 @@ html.app-standalone body{ overscroll-behavior:none; -webkit-touch-callout:none; 
           });
         });
         parts.push(ovs.join(","));
+        /* master39：科目別の上書き（ov）も版数に含める（本編 __ttCanonical と同じ式） */
+        parts.push(Object.keys(fs.ov || {}).sort().map(function(k){
+          var o = (fs.ov || {})[k] || {};
+          return k + "=" + [o.h, o.d, o.t, o.f, o.r].map(function(x){ return x == null ? "" : String(x); }).join("|");
+        }).join(","));
         var str = parts.join("\n");
         var h = 0x811c9dc5;
         for (var i = 0; i < str.length; i++){ h = Math.imul(h ^ str.charCodeAt(i), 0x01000193); }
@@ -4127,6 +4150,35 @@ html.app-standalone body{ overscroll-behavior:none; -webkit-touch-callout:none; 
     })();
     if (!snap.dv || !snapDv || snap.dv !== snapDv) {
       try { window.__bootDiagSnap = { state: "version-mismatch", wk: snap.wk || null, codes: (snap.codes || []).length }; } catch (e) {}
+      try { localStorage.removeItem(key); } catch (e) {}
+      return;
+    }
+    /* 形状チェック（master39）：スナップショットには保存時の表示行数
+       （TT_MAXP）・OD行・土曜列の有無を刻んである（v3）。fullstate から
+       導いた現在の期待値と違うスナップショットは、科目が同じでも形が
+       変わって見える（master38 で初期表示が7限→5限に変わった際に発生）
+       ため描かずに破棄する。v2 以前のスナップショットも破棄する。 */
+    var shapeOk = false;
+    try {
+      if (snap.v === 3 && typeof snap.maxp === "number" && snapFs){
+        var expMaxP = 5;
+        if (snapFs.ttMaxP === 5) expMaxP = 5;
+        else {
+          var recs = snapFs.placedRecs || {};
+          Object.keys(recs).forEach(function(k){
+            var r = recs[k];
+            if (r && typeof r.period === "number" && r.period > expMaxP && r.period <= 7){
+              if (!snapTerm || !r.term || r.term === snapTerm) expMaxP = r.period;
+            }
+          });
+        }
+        var expOd = (snapFs.ttShowOd === undefined) ? 1 : (snapFs.ttShowOd ? 1 : 0);
+        var expSat = (snapFs.ttShowSat === undefined) ? 0 : (snapFs.ttShowSat ? 1 : 0);
+        shapeOk = (snap.maxp === expMaxP && snap.od === expOd && snap.sat === expSat);
+      }
+    } catch (e) { shapeOk = false; }
+    if (!shapeOk) {
+      try { window.__bootDiagSnap = { state: "shape-mismatch", wk: snap.wk || null, codes: (snap.codes || []).length }; } catch (e) {}
       try { localStorage.removeItem(key); } catch (e) {}
       return;
     }
@@ -4140,6 +4192,12 @@ html.app-standalone body{ overscroll-behavior:none; -webkit-touch-callout:none; 
     }
     applySnap();
     window.__ttSnapAt = Date.now();
+    /* master39：状態が確定するまでスプラッシュを保持する（最大3.8秒）。
+       スナップショットを即見せて後から実データへ切り替える方式は、
+       端末側とクラウド側の状態が食い違うと「最初開くと時間割が変わる」
+       表示になるため、確定するまでスプラッシュの裏で切り替える */
+    window.__ttSnapHold = true;
+    window.__ttSnapHoldUntil = Date.now() + 3800;
     if (window.__bootMark) window.__bootMark("snap");
     try { window.__bootDiagSnap = { state: "applied", wk: snap.wk || null, codes: (snap.codes || []).length }; } catch (e) {}
     window.__ttSnapUid = uid || "";
@@ -4163,6 +4221,20 @@ html.app-standalone body{ overscroll-behavior:none; -webkit-touch-callout:none; 
       window.__ttSnapProtect = false;
       try { mo.disconnect(); } catch (e) {}
       clearInterval(iv);
+      /* master39：保護が解けても、初回プル（クラウド同期）が終わるまでは
+         スプラッシュ保持を続ける。確定してから初めて時間割を見せる。
+         上限はスナップショット表示から3.8秒（スプラッシュ側の4秒強制
+         解除が最後の保険） */
+      var hw = setInterval(function(){
+        var settled = (window.__syncPullDone === true)
+          || (typeof window.__fbAccount !== "undefined" && !window.__fbAccount)
+          || (Date.now() - (window.__ttSnapAt || 0) > 3800);
+        if (settled){
+          clearInterval(hw);
+          window.__ttSnapHold = false;
+          if (window.__splashDone) window.__splashDone();
+        }
+      }, 100);
     }
     window.__ttSnapProtect = true;
     window.__ttSnapLift = lift;
@@ -4193,10 +4265,9 @@ html.app-standalone body{ overscroll-behavior:none; -webkit-touch-callout:none; 
       if (typeof window.__fbAccount !== "undefined") { lift(); return; }
       if (Date.now() - window.__ttSnapAt > 4000) { lift(); }
     }, 50);
-    /* スナップショットが描けた時点で時間割は見えているので、通常の
-       最小表示（800ms）を待たず、即時寄りの解除（250ms）を使う。 */
-    if (window.__splashDoneFast) window.__splashDoneFast();
-    else if (window.__splashDone) window.__splashDone();
+    /* master39：スナップショットを描いた直後にはスプラッシュを解除しない。
+       解除は lift() 後の確定待ちが担う（スプラッシュ側にも __ttSnapHold の
+       ゲートがあり、本編の __splashDone 呼び出しも確定まで保留される） */
   } catch (e) {}
 })();
 </script>
@@ -16781,6 +16852,13 @@ function __splitGrading(rows){
             if (remote[j].uid === myUid && remote[j].year === year) return remote[j];
           }
         }
+        /* 科目別キャッシュに無くても、「自分のレビュー」一覧に読み込んだ分は
+           編集フォームへ引き継ぐ（従来はここで見つからず空のフォームが開き、
+           編集できなかった） */
+        for (var m = 0; m < crevRemoteMine.length; m++){
+          var rm = crevRemoteMine[m];
+          if (crevKey(rm.code, rm.teacher) === k && rm.year === year) return rm;
+        }
         return null;
       }
       function crevAvg(list, key){
@@ -16922,16 +17000,20 @@ function __splitGrading(rows){
         delete crevRemoteTs[crevKey(r.code, r.teacher)];
       }
       function crevDeleteFromFirestore(r){
-        if (!r || !crevMyUid() || typeof window.__fbDeleteReview !== "function") return;
-        try {
-          var p = window.__fbDeleteReview({ code: r.code, teacher: r.teacher || "", year: r.year });
-          if (p && p.catch) p.catch(function(){});
-        } catch (e) {}
+        if (!r) return;
+        /* 端末側の一覧からの除去を先に行う。従来は Firebase 連携が
+           読み込めていないと関数ごと早期 return し、削除しても
+           一覧に残り続けていた */
         var k = crevKey(r.code, r.teacher);
         delete crevRemoteTs[k];
         var myUid = crevMyUid();
         if (crevRemote[k]) crevRemote[k] = crevRemote[k].filter(function(x){ return !(x.uid === myUid && x.year === r.year); });
         crevRemoteMine = crevRemoteMine.filter(function(x){ return !(crevKey(x.code, x.teacher) === k && x.year === r.year); });
+        if (!myUid || typeof window.__fbDeleteReview !== "function") return;
+        try {
+          var p = window.__fbDeleteReview({ code: r.code, teacher: r.teacher || "", year: r.year });
+          if (p && p.catch) p.catch(function(){});
+        } catch (e) {}
       }
       function crevMineAll(){
         var out = myReviews.slice();
@@ -19245,7 +19327,12 @@ function __splitGrading(rows){
             crevMineAll().forEach(function(x){ if (x.id === id) r = x; });
             if (!r) return;
             var c = (typeof byCode === "function") ? byCode(r.code) : null;
-            if (!c) return;
+            /* 科目データに無いレビューでも編集を開く（従来は無言で無反応だった）。
+               軽量データ→レビュー自体の情報の順にフォールバックする */
+            if (!c && Array.isArray(window.__LIGHT)){
+              for (var li = 0; li < window.__LIGHT.length; li++){ if (window.__LIGHT[li].code === r.code){ c = window.__LIGHT[li]; break; } }
+            }
+            if (!c) c = { code: r.code, teacher: r.teacher || "", title: r.code, term: r.term || "" };
             document.getElementById("sheet-creview-mine").classList.remove("on");
             openCreview(c, "form");
           });
@@ -19282,7 +19369,13 @@ function __splitGrading(rows){
          から決定的に導出し、課題・設定・iCal 等の無関係な変更では
          変わらない。tt-snap-boot 側も localStorage の fullstate から
          同じ式で再計算する（式を一致させてある）。 */
-      function __ttCanonical(placed, pseq, dateOv, term){
+      function __ttOvStr(ov){
+        return Object.keys(ov || {}).sort().map(function(k){
+          var o = (ov || {})[k] || {};
+          return k + "=" + [o.h, o.d, o.t, o.f, o.r].map(function(x){ return x == null ? "" : String(x); }).join("|");
+        }).join(",");
+      }
+      function __ttCanonical(placed, pseq, dateOv, term, ov){
         var pk = Object.keys(placed || {}).sort();
         var parts = [String(term == null ? "" : term)];
         parts.push(pk.map(function(k){ return k + "=" + ((pseq && pseq[k]) || 0); }).join(","));
@@ -19295,32 +19388,16 @@ function __splitGrading(rows){
           });
         });
         parts.push(ovs.join(","));
+        /* master39：科目別の上書き（教室の自己入力・色・表示名）も版数に含める。
+           従来は含まれておらず、教室だけ変えた後に古いスナップショットが
+           版数一致で通ってしまい、起動直後に表示が変わる経路があった。
+           tt-snap-boot 側も fullstate の ov から同じ式で再計算する。 */
+        parts.push(__ttOvStr(ov));
         return parts.join("\n");
       }
-      function __ttHash(str){
-        var h = 0x811c9dc5;
-        for (var i = 0; i < str.length; i++){
-          h = Math.imul(h ^ str.charCodeAt(i), 0x01000193);
-        }
-        return ("0000000" + (h >>> 0).toString(16)).slice(-8);
-      }
-      function __ttDataVersion(){
-        return __ttHash(__ttCanonical(PLACED, PLACESEQ, dateOverrides, TT_TERM));
-      }
-      window.__ttDataVersion = __ttDataVersion;
-      /* 表示中のグリッドに出るはずの科目コード（勝者セルのみ・ソート済み）。
-         tt-snap-save が「完全な時間割が描けている」ことの照合に使う。 */
-      window.__ttExpectedCodes = function(){
-        var days = TT_SHOW_SAT ? [0,1,2,3,4,5] : [0,1,2,3,4];
-        var out = [];
-        days.forEach(function(di){
-          for (var pn = 1; pn <= TT_MAXP; pn++){ var c = courseAt(di, pn); if (c) out.push(c.code); }
-          if (TT_SHOW_OD){ var oc = courseAt(di, 8); if (oc) out.push(oc.code); }
-        });
-        return out.sort();
-      };
-      function __snapshot(){
-        try { if (typeof IN_TT !== "undefined") IN_TT.forEach(function(code){ if (!ttAddedAt[code]) ttAddedAt[code] = Date.now(); }); } catch (e) {}
+      /* 現在の科目別上書きマップ（__snapshot と同じ作り方）。版数計算と
+         保存で共用する */
+      function __ttOvMap(){
         var ov = {};
         COURSES.forEach(function(c){
           var d0 = __defOv[__ekey2(c)]; if (!d0) return;
@@ -19335,6 +19412,39 @@ function __splitGrading(rows){
         /* light 未ロードの間は、まだ実体が無い科目の ov を保存済みの
            原本からそのまま引き継ぐ（__save で消えないように） */
         Object.keys(__pendingOv).forEach(function(k){ if (!(k in ov)) ov[k] = __pendingOv[k]; });
+        return ov;
+      }
+      function __ttHash(str){
+        var h = 0x811c9dc5;
+        for (var i = 0; i < str.length; i++){
+          h = Math.imul(h ^ str.charCodeAt(i), 0x01000193);
+        }
+        return ("0000000" + (h >>> 0).toString(16)).slice(-8);
+      }
+      function __ttDataVersion(){
+        return __ttHash(__ttCanonical(PLACED, PLACESEQ, dateOverrides, TT_TERM, __ttOvMap()));
+      }
+      /* スナップショットの形状（tt-snap-save が保存時に刻む）：表示行数と
+         OD行・土曜列の有無。tt-snap-boot が fullstate から導いた期待値と
+         照合し、形の違うスナップショットは描かない（master39） */
+      window.__ttShapeSig = function(){
+        return { maxp: TT_MAXP, od: TT_SHOW_OD ? 1 : 0, sat: TT_SHOW_SAT ? 1 : 0 };
+      };
+      window.__ttDataVersion = __ttDataVersion;
+      /* 表示中のグリッドに出るはずの科目コード（勝者セルのみ・ソート済み）。
+         tt-snap-save が「完全な時間割が描けている」ことの照合に使う。 */
+      window.__ttExpectedCodes = function(){
+        var days = TT_SHOW_SAT ? [0,1,2,3,4,5] : [0,1,2,3,4];
+        var out = [];
+        days.forEach(function(di){
+          for (var pn = 1; pn <= TT_MAXP; pn++){ var c = courseAt(di, pn); if (c) out.push(c.code); }
+          if (TT_SHOW_OD){ var oc = courseAt(di, 8); if (oc) out.push(oc.code); }
+        });
+        return out.sort();
+      };
+      function __snapshot(){
+        try { if (typeof IN_TT !== "undefined") IN_TT.forEach(function(code){ if (!ttAddedAt[code]) ttAddedAt[code] = Date.now(); }); } catch (e) {}
+        var ov = __ttOvMap();
         var prof = null;
         try { prof = { name: profile.name, userId: profile.userId, initial: profile.initial,
           colorId: profile.colorId, faculty: profile.faculty, dept: profile.dept,
@@ -22652,8 +22762,14 @@ html, body{ overflow-x:hidden !important; }
       tmp.innerHTML = g.innerHTML;
       var hl = tmp.querySelectorAll('.today, .now, .nowcell');
       for (var j = 0; j < hl.length; j++) { hl[j].classList.remove('today'); hl[j].classList.remove('now'); hl[j].classList.remove('nowcell'); }
-      var snap = { v: 2, ts: Date.now(), wk: weekKeyNow(), dv: dv, html: tmp.innerHTML,
-        rows: g.style.gridTemplateRows || '', cols: g.style.gridTemplateColumns || '', codes: codes };
+      /* master39：形状（表示行数・OD行・土曜列）を刻む（v3）。形状の取れない
+         状態では保存しない（起動側で照合できないスナップショットは作らない） */
+      var sh = null;
+      try { if (typeof window.__ttShapeSig === "function") sh = window.__ttShapeSig(); } catch (e) {}
+      if (!sh) return;
+      var snap = { v: 3, ts: Date.now(), wk: weekKeyNow(), dv: dv, html: tmp.innerHTML,
+        rows: g.style.gridTemplateRows || '', cols: g.style.gridTemplateColumns || '', codes: codes,
+        maxp: sh.maxp, od: sh.od, sat: sh.sat };
       localStorage.setItem(key, JSON.stringify(snap));
     } catch (e) {}
   }
