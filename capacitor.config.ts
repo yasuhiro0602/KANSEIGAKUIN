@@ -13,6 +13,10 @@ const config: CapacitorConfig = {
       // 自動で消すとイラスト→単色画面→時間割の隙間ができるため false。
       launchAutoHide: false,
       launchShowDuration: 0,
+      // master43：上智の設定と同一形に揃える。保持中の背景色をテーマ色に
+      // 固定し、スピナーを出さない（無いと保持の継ぎ目で素地が見える）。
+      backgroundColor: '#002D72',
+      showSpinner: false,
     },
     FirebaseAuthentication: {
       // プラグインは資格情報の取得だけを行い、サインインは Firebase JS

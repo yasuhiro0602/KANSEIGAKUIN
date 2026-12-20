@@ -3996,30 +3996,34 @@ html.app-standalone body{ overscroll-behavior:none; -webkit-touch-callout:none; 
   <body>
     <div id="app-splash" aria-hidden="true"><img decoding="sync" fetchpriority="high" src="splash.jpg" alt="" /></div>
     <script>
-    /* 起動スプラッシュの解除（master7-full-port、四大学現行仕様）：
-       西宮上ケ原キャンパス時計台のイラスト（背景 #002D72 に均し済み）を
-       inline で即表示し、最初の時間割描画（スナップショット即時表示 or
-       実描画）が用意できたら最小表示なし・フェードなしで即切替する。
-       単色画面・ロゴだけの画面・アイコン＋名前の区間は作らない。
-       ログインやクラウド同期の完了は待たない。何があっても4秒で強制解除。
-       ネイティブ版では SplashScreen プラグインの保持をここで解除する
-       （プラグインが無いWebでは何もしない受け口）。 */
+    /* 起動スプラッシュの解除：最小表示時間は無い（round48 本人指示
+       2026-12-11「イラスト→時間割を一瞬で」）。時間割の初回描画が
+       準備できた瞬間にフェード無しで切り替える。有効な完全
+       スナップショットが描けた経路はその場で解除（__splashDoneFast）、
+       スナップショットが無い経路は確定描画まで保持し（__ttBootHold＋
+       boot-gate の確定判定）、確定した瞬間に解除する（__splashDone）。
+       タップでも即解除。何があっても 4s で強制解除し、スプラッシュに
+       閉じ込められることはない。毎回の起動で表示する。ロゴは中央。
+       ネイティブ起動画像と同一構図（cover / scaleAspectFill）を保つこと。
+       master43：この IIFE は上智 round72 の実装をそのまま移植したもの
+       （master41 で独自の保持方式に置き換えた解除まわりを、上智の
+       要求／確定分離方式へ戻した）。 */
     (function(){
       var el = document.getElementById("app-splash");
-      var gone = false;
-      window.__ttBootHold = true; /* 実描画が用意できるまでスプラッシュで保持 */
-      if (window.__bootMark) window.__bootMark("gate");
-      /* master41（上智 round47 と同方式）：ネイティブ launch 絵の解除は、
-         Web 側のフレームが保持層の下で提示されてから（二重 rAF 後、
-         停滞時は 600ms）フェード無しで行う。即 hide すると WebView の
-         素地（紺）が見える隙間ができる。 */
+      /* ネイティブ保持の解除（round47、駒澤 master38 / 青学 master44 と同方式）：
+         @capacitor/splash-screen の launchAutoHide:false で iOS の launch
+         イラストを保持し、Web スプラッシュ解除（時間割確定）時に二重 rAF 後
+         （保持層の下で Web フレームが提示されてから）フェード無しで外す。
+         これで「ネイティブ絵→真っ赤（WebView 素地）→Web絵」の隙間が消える。
+         プラグイン不在（Web／旧ビルド）は無言 no-op。rAF 停滞時は 600ms、
+         何があっても 4s 強制タイマで外し、閉じ込めない。 */
       var __nativeHidden = false;
       function __hideNativeSplash(){
         if (__nativeHidden) return; __nativeHidden = true;
         try {
           var cap = window.Capacitor;
           var ss = cap && cap.Plugins && cap.Plugins.SplashScreen;
-          if (ss && typeof ss.hide === "function") {
+          if (ss && ss.hide) {
             var pr = ss.hide({ fadeOutDuration: 0 });
             if (pr && pr.catch) pr.catch(function(){});
           }
@@ -4028,38 +4032,57 @@ html.app-standalone body{ overscroll-behavior:none; -webkit-touch-callout:none; 
       function __releaseNativeSplash(){
         if (__nativeHidden) return;
         try {
-          requestAnimationFrame(function(){ requestAnimationFrame(__hideNativeSplash); });
+          requestAnimationFrame(function(){
+            requestAnimationFrame(__hideNativeSplash);
+          });
           setTimeout(__hideNativeSplash, 600);
         } catch (e) { __hideNativeSplash(); }
       }
+      var t0 = Date.now(), gone = false, timer = null;
+      if (window.__bootMark) window.__bootMark("gate");
       function hide(){
-        if (gone) return; gone = true;
-        window.__ttBootHold = false;
-        if (window.__bootMark) window.__bootMark("splashHide");
-        if (window.__bootDiagSave) window.__bootDiagSave();
-        try { var cb = document.getElementById("critical-bg"); if (cb) cb.remove(); } catch (e) {}
-        __releaseNativeSplash();
-        if (el && el.parentNode) el.parentNode.removeChild(el);
-      }
-      /* master39：スナップショット表示中は、状態が確定するまでスプラッシュを
-         保持する（__ttSnapHold）。起動直後に古い時間割が見えてから実データへ
-         切り替わる「最初開くと時間割が変わる」現象への対策。保持の上限は
-         tt-snap-boot 側の __ttSnapHoldUntil（表示から3.8秒）で、それを超えたら
-         通常どおり解除する。4秒の強制解除は従来どおり最後の保険。 */
-      var holdTimer = null;
-      function done(){
-        if (window.__ttSnapHold && Date.now() < (window.__ttSnapHoldUntil || 0)){
-          if (!holdTimer) holdTimer = setInterval(function(){
-            if (!window.__ttSnapHold || Date.now() >= (window.__ttSnapHoldUntil || 0)){ clearInterval(holdTimer); holdTimer = null; hide(); }
-          }, 100);
+        if (gone) return;
+        /* 実機修正（2026-12-11）：時間割が確定するまでスプラッシュ
+           （イラスト）を保持する。単色の空白画面を絶対に出さない。
+           保持は上限3800msで必ず解除し、閉じ込められない。 */
+        if (window.__ttBootHold && Date.now() - t0 < 3800){
+          if (!timer) timer = setTimeout(function(){ timer = null; hide(); }, 16);
           return;
         }
-        hide();
+        gone = true; __releaseNativeSplash();
+        try{var cb=document.getElementById("critical-bg"); if(cb) cb.remove();}catch(e){}
+        if (window.__bootMark) window.__bootMark("splashHide");
+        if (window.__bootDiagSave) window.__bootDiagSave();
+        if (timer){ clearTimeout(timer); timer = null; }
+        if (!el) return;
+        el.classList.add("splash-hide");
+        if (el.parentNode) el.parentNode.removeChild(el);
       }
-      window.__splashDone = done;
-      window.__splashDoneFast = done;
-      if (el) el.addEventListener("click", hide);
+      /* round48：最小表示フロア（従来 800ms／高速経路 250ms）は全経路で
+         廃止。ただし本編起動・load からの解除要求（__splashDone）は、
+         既存の確定判定（boot-gate）が解除するまで保留する。従来は
+         800ms フロアが認証確定までの時間を稼いでいたため、フロア廃止で
+         認証未確定のゲスト時間割を見せて後から差し替える事故を防ぐ。
+         スナップショット経路（__splashDoneFast）は描けた時点で確定
+         なので即解除。未確定の時間割を見せない保証は hide() 側の
+         __ttBootHold 保持も担う。 */
+      var __settled = false, __requested = false;
+      function dismiss(){ hide(); }
+      window.__splashDone = function(){
+        __requested = true;
+        if (__settled) hide();
+      };
+      window.__splashSettled = function(){
+        __settled = true;
+        if (__requested) hide();
+      };
+      window.__splashDoneFast = function(){ dismiss(); };
+      if (el) el.addEventListener("click", function(){ dismiss(); });
+      window.addEventListener("load", function(){ window.__splashDone(); });
       setTimeout(hide, 4000);
+      /* 保険：hide 経路が何らかの理由で進まなくても、ネイティブ保持だけは
+         4s で必ず外す（launchAutoHide:false の閉じ込め防止）。 */
+      setTimeout(__hideNativeSplash, 4000);
     })();
     </script>
     <div class="wrap">
@@ -4113,6 +4136,11 @@ html.app-standalone body{ overscroll-behavior:none; -webkit-touch-callout:none; 
     var key = null;
     if (uid) key = "kwansei-mikata-ttsnap-v1::" + uid;
     if (!key) return;
+    /* 実機修正（2026-12-11、上智 round72 と同方式）：ログイン中なのに
+       完全なスナップショットを描けない起動では、確定した時間割が出る
+       までスプラッシュを保持する（boot-gate が解除する。上限は
+       スプラッシュ側3800ms）。スナップショットが描けた場合は下で解除する。 */
+    window.__ttBootHold = true;
     var raw = localStorage.getItem(key);
     if (!raw) return;
     var snap = JSON.parse(raw);
@@ -4219,13 +4247,8 @@ html.app-standalone body{ overscroll-behavior:none; -webkit-touch-callout:none; 
       if (snap.cols) g.style.gridTemplateColumns = snap.cols;
     }
     applySnap();
+    window.__ttBootHold = false;
     window.__ttSnapAt = Date.now();
-    /* master39：状態が確定するまでスプラッシュを保持する（最大3.8秒）。
-       スナップショットを即見せて後から実データへ切り替える方式は、
-       端末側とクラウド側の状態が食い違うと「最初開くと時間割が変わる」
-       表示になるため、確定するまでスプラッシュの裏で切り替える */
-    window.__ttSnapHold = true;
-    window.__ttSnapHoldUntil = Date.now() + 3800;
     if (window.__bootMark) window.__bootMark("snap");
     try { window.__bootDiagSnap = { state: "applied", wk: snap.wk || null, codes: (snap.codes || []).length }; } catch (e) {}
     window.__ttSnapUid = uid || "";
@@ -4249,25 +4272,10 @@ html.app-standalone body{ overscroll-behavior:none; -webkit-touch-callout:none; 
       window.__ttSnapProtect = false;
       try { mo.disconnect(); } catch (e) {}
       clearInterval(iv);
-      /* master39→41：保護が解けたら保持解除の確定待ちに入る。当初は初回
-         プル完了まで待ったが、実機でスプラッシュが長すぎたため、master41
-         で「認証の解決＋300ms」に変更（下の watcher）。上限はスナップ
-         ショット表示から3.8秒（スプラッシュ側の4秒強制解除が最後の保険） */
-      var authAt = 0;
-      var hw = setInterval(function(){
-        /* master41：解除条件を「初回プル完了」から「認証の解決＋300ms」に
-           変更（実機でスプラッシュが長いという報告への対処）。アカウントが
-           確定すれば、その状態の再描画はローカルで即座に起きる。プルの結果は
-           後から通常の同期として反映されればよい。3.8秒の上限は据え置き。 */
-        if (typeof window.__fbAccount !== "undefined" && !authAt) authAt = Date.now();
-        var settled = (authAt && Date.now() - authAt > 300)
-          || (Date.now() - (window.__ttSnapAt || 0) > 3800);
-        if (settled){
-          clearInterval(hw);
-          window.__ttSnapHold = false;
-          if (window.__splashDone) window.__splashDone();
-        }
-      }, 100);
+      /* master43：スプラッシュ解除は lift() では行わない。スナップ
+         ショット経路の解除は起動直後の __splashDoneFast が担い、
+         スナップショット保護の解除（この lift）は描画の差し替え
+         許可だけを担う（上智 round72 と同方式）。 */
     }
     window.__ttSnapProtect = true;
     window.__ttSnapLift = lift;
@@ -4298,9 +4306,10 @@ html.app-standalone body{ overscroll-behavior:none; -webkit-touch-callout:none; 
       if (typeof window.__fbAccount !== "undefined") { lift(); return; }
       if (Date.now() - window.__ttSnapAt > 4000) { lift(); }
     }, 50);
-    /* master39：スナップショットを描いた直後にはスプラッシュを解除しない。
-       解除は lift() 後の確定待ちが担う（スプラッシュ側にも __ttSnapHold の
-       ゲートがあり、本編の __splashDone 呼び出しも確定まで保留される） */
+    /* スナップショットが描けた時点で時間割の初回描画は準備完了。
+       最小表示は無いので、その場で即解除する（上智 round48 と同方式）。 */
+    if (window.__splashDoneFast) window.__splashDoneFast();
+    else if (window.__splashDone) window.__splashDone();
   } catch (e) {}
 })();
 </script>
@@ -6851,7 +6860,7 @@ html.app-standalone body{ overscroll-behavior:none; -webkit-touch-callout:none; 
             </div>
             
             <div style="text-align:center;padding:20px 0 8px;font-size:12px;color:#8a8a95"><a href="terms.html" style="color:#8a8a95;text-decoration:none">利用規約</a><span style="margin:0 10px;color:#c9c9d1">|</span><a href="privacy.html" style="color:#8a8a95;text-decoration:none">プライバシーポリシー</a></div>
-            <div id="me-webver" style="text-align:center;font-size:11px;color:#8a8a95;padding:2px 0 12px">Web master42-4f9c</div>
+            <div id="me-webver" style="text-align:center;font-size:11px;color:#8a8a95;padding:2px 0 12px">Web master43-7d2a</div>
             
           </div>
 
@@ -22737,20 +22746,37 @@ html, body{ overflow-x:hidden !important; }
 })();
 </script>
 <script id="boot-gate-fix">
+/* 実機修正（2026-12-11、上智 round72 と同方式）：従来は boot-pending で
+   時間割ビュー全体を隠していたため、スプラッシュが消えた後に単色の
+   空白画面が数秒出ていた。ビューは二度と隠さず、確定するまで
+   スプラッシュ（イラスト）を保持する形に変更。保持の上限は
+   スプラッシュ側3800ms、こちらのポーリング上限は3500ms＋強制解除
+   4000msで、必ず開く。 */
 (function(){
   var v = document.getElementById('view-tt');
-  if (!v) return;
-  /* 起動高速化（2026-12-09）：本人の時間割スナップショットが既に出ている
-     ときはゲートを掛けない（認証完了を待たずに表示する） */
-  if (window.__ttSnapAt) return;
-  v.classList.add('boot-pending');
+  function release(){
+    window.__ttBootHold = false;
+    if (v) v.classList.remove('boot-pending');
+    if (window.__splashDone) window.__splashDone();
+    if (window.__splashSettled) window.__splashSettled();
+  }
+  if (!v) { release(); return; }
+  /* 本人の時間割スナップショットが既に出ているときは保持しない */
+  if (window.__ttSnapAt) { release(); return; }
   var t0 = Date.now();
-  var iv = setInterval(function(){
-    if (typeof window.__fbAccount !== 'undefined' || Date.now() - t0 > 1200){
-      v.classList.remove('boot-pending');
+  if (window.__ttBootHold && typeof window.__ensureLight === 'function') {
+    try { window.__ensureLight().catch(function(){}); } catch (e) {}
+  }
+  var iv = setInterval(function() {
+    var ready = window.__ttBootHold
+      ? ((window.__syncPullDone === true && window.__lightMerged) || window.__fbAccount === null || Date.now() - t0 > 3500)
+      : (typeof window.__fbAccount !== 'undefined' || Date.now() - t0 > 1200);
+    if (ready){
       clearInterval(iv);
+      release();
     }
-  }, 100);
+  }, 16);
+  setTimeout(function(){ clearInterval(iv); release(); }, 4000);
 })();
 </script>
 <script id="tt-snap-save">
