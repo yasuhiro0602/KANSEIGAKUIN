@@ -6860,7 +6860,7 @@ html.app-standalone body{ overscroll-behavior:none; -webkit-touch-callout:none; 
             </div>
             
             <div style="text-align:center;padding:20px 0 8px;font-size:12px;color:#8a8a95"><a href="terms.html" style="color:#8a8a95;text-decoration:none">利用規約</a><span style="margin:0 10px;color:#c9c9d1">|</span><a href="privacy.html" style="color:#8a8a95;text-decoration:none">プライバシーポリシー</a></div>
-            <div id="me-webver" style="text-align:center;font-size:11px;color:#8a8a95;padding:2px 0 12px">Web master43-7d2a</div>
+            <div id="me-webver" style="text-align:center;font-size:11px;color:#8a8a95;padding:2px 0 12px">Web master44-b818</div>
             
           </div>
 
@@ -9640,6 +9640,25 @@ window.__loadScriptOnce = function(src){
             openAddSheet(parseInt(el.getAttribute("data-add-day"), 10), parseInt(el.getAttribute("data-add-period"), 10));
           });
         });
+        /* 友達グリッド寸法の実寸キャッシュ（master44）：友達タブ等から
+           友達シートを開くと自分のグリッドは非表示で実測できないため、
+           表示中の renderTT のたびに実寸（全体高＋OD行高）を控えておく */
+        try {
+          requestAnimationFrame(function(){
+            try {
+              var __r = g.getBoundingClientRect();
+              if (__r.height > 0){
+                var __odH = 0;
+                if (TT_SHOW_OD){
+                  var __comp = window.getComputedStyle(g).gridTemplateRows.split(" ");
+                  var __last = parseFloat(__comp[__comp.length - 1]);
+                  if (!isNaN(__last)) __odH = __last;
+                }
+                window.__ownGridGeom = { h: __r.height, odH: __odH, maxp: TT_MAXP, od: TT_SHOW_OD ? 1 : 0 };
+              }
+            } catch (e) {}
+          });
+        } catch (e) {}
       }
 
       /* 時間割の設定シート：現在の表示設定をコントロールへ反映し、
@@ -13235,7 +13254,7 @@ function __splitGrading(rows){
           PERIODS.forEach(function(p){
             var c = courseAt(d, p.n);
             if (!c || isOnDemandRec(c)) return;
-            tt.push({ code:c.code, name:dispTitle(c), day:d, period:p.n, room:origRoomOf(c) || "" });
+            tt.push({ code:c.code, name:dispTitle(c), day:d, period:p.n, room:origRoomOf(c) || "", h:hueIdxOf(c), d:densityOf(c) });
           });
         }
         var ov = [];
@@ -13338,8 +13357,10 @@ function __splitGrading(rows){
       }
       /* 相手の週間時間割グリッド：自分の時間割（renderTT）と同じ
          .tt / .cell の見た目で、相手の sharedCal.tt を曜限に並べる。
-         色は科目コードから自分の時間割と同じ規則（hueForCode＋deep）で
-         決める。今日の列には、今日の日付の ov（休講・教室変更）を
+         色は本人の共有データに載った色（h=色相番号・d=濃さ）をそのまま
+         使う。色情報の無い旧データは既定色（KGブルー×濃い）に統一する
+         （科目コードのハッシュで色を決めると科目ごとにバラバラの色に
+         なるため、決して使わない）。今日の列には、今日の日付の ov（休講・教室変更）を
          自分の時間割と同じ作法（休＝バッジ＋減色地、教室変更＝
          新しい教室＋バッジ）で反映する。読み取り専用（ボタンにしない）。
          旧形式の共有データに ev（予定）が残っていても読まない（第25弾）。 */
@@ -13372,21 +13393,40 @@ function __splitGrading(rows){
            縮んでしまった。実物追従なら行数・画面高・OD行高の変化に自動で一致する */
         var fheight = null;
         try {
+          var __baseH = 0, __odRowH = 0;
           var __og = document.getElementById("tt-grid");
           if (__og){
             var __oh = __og.getBoundingClientRect().height;
             if (__oh > 0){
-              var __od = 0;
+              __baseH = __oh;
               if (TT_SHOW_OD){
                 var __comp = window.getComputedStyle(__og).gridTemplateRows.split(" ");
                 var __last = parseFloat(__comp[__comp.length - 1]);
-                if (!isNaN(__last)) __od = __last + 2; /* OD行＋gap。友達側には OD 行が無い */
+                if (!isNaN(__last)) __odRowH = __last;
               }
-              fheight = (__oh - __od) + "px";
             }
           }
+          /* 自分のグリッドが非表示（友達タブ等から開いた）で実測できない
+             ときは、renderTT が表示中に控えた実寸キャッシュを使う
+             （master44。旧・固定値フォールバック 100svh-255.5px は OD 行の
+             実高とずれて、友達セルだけ縦に伸びていた） */
+          if (!__baseH && window.__ownGridGeom && window.__ownGridGeom.h > 0 &&
+              window.__ownGridGeom.maxp === TT_MAXP && window.__ownGridGeom.od === (TT_SHOW_OD ? 1 : 0)){
+            __baseH = window.__ownGridGeom.h;
+            __odRowH = window.__ownGridGeom.odH || 0;
+          }
+          if (__baseH > 0) fheight = (__baseH - (TT_SHOW_OD ? __odRowH + 2 : 0)) + "px"; /* OD行＋gap。友達側には OD 行が無い */
         } catch (e) {}
-        if (!fheight) fheight = TT_SHOW_OD ? "calc(100svh - 255.5px)" : "calc(100svh - 181.5px)";
+        if (!fheight){
+          /* 最終フォールバック：自分のグリッド高（100svh - 181.5px）から、
+             行テンプレート（minmax(72px,.72fr)）の式どおりに OD 行高を引く */
+          var __H0 = window.innerHeight - 181.5;
+          if (__H0 > 0 && TT_SHOW_OD){
+            var __ch = (__H0 - 44 - 2 * TT_MAXP) / (TT_MAXP + 0.72);
+            fheight = (__H0 - Math.max(72, 0.72 * __ch) - 2) + "px";
+          } else if (__H0 > 0) fheight = __H0 + "px";
+          else fheight = TT_SHOW_OD ? "calc(100svh - 274.2px)" : "calc(100svh - 181.5px)";
+        }
         var html = '<div class="tt' + (TT_MAXP === 6 ? " gx6" : TT_MAXP >= 7 ? " gx7" : "") + '" role="grid" aria-label="' + esc(f.name) + 'の週間時間割" style="grid-template-columns:28px repeat(' + visDays.length + ',minmax(0,1fr));grid-template-rows:' + frows.join(" ") + ";height:" + fheight + '">';
         html += "<div></div>";
         visDays.forEach(function(i){
@@ -13399,7 +13439,9 @@ function __splitGrading(rows){
           visDays.forEach(function(di){
             var t = byCell[di + "|" + p.n];
             if (t){
-              var shim = { code:t.code, title:t.name || "", hueIdx:hueForCode(t.code), density:"deep" };
+              var shim = { code:t.code, title:t.name || "",
+                hueIdx:(typeof t.h === "number" && isFinite(t.h)) ? t.h : 6,
+                density:(t.d === "light" || t.d === "std" || t.d === "deep") ? t.d : "deep" };
               var o = (di === TODAY7) ? ovToday[t.code] : null;
               var isCancel = !!(o && o.type === "cancel");
               var roomTxt = (o && o.type === "room") ? (o.room || "") : (t.room || "");
@@ -16902,6 +16944,19 @@ function __splitGrading(rows){
           var rm = crevRemoteMine[m];
           if (crevKey(rm.code, rm.teacher) === k && rm.year === year) return rm;
         }
+        /* 教員表記のゆれ対策（master44）：完全一致が無い場合に限り、
+           科目コード＋年度が一致する自分のレビューを拾う。レビュー投稿後に
+           カタログ側の教員表記が変わった（空白の有無など）ケースで、
+           編集フォームが空になるのを防ぐ。完全一致を全て試した後なので、
+           別教員のレビューが存在する場合はそちらが優先される */
+        for (var i2 = 0; i2 < myReviews.length; i2++){
+          var r2 = myReviews[i2];
+          if (r2.code === code && r2.year === year) return r2;
+        }
+        for (var m2 = 0; m2 < crevRemoteMine.length; m2++){
+          var rm2 = crevRemoteMine[m2];
+          if (rm2.code === code && rm2.year === year) return rm2;
+        }
         return null;
       }
       function crevAvg(list, key){
@@ -17022,11 +17077,20 @@ function __splitGrading(rows){
         if (course) rerenderCreviewSection(course);
       }
       window.__fbSetMyReviews = function(list){
-        if (!list){ crevRemoteMine = []; var sh0 = document.getElementById("sheet-creview-mine"); if (sh0 && sh0.classList.contains("on")) renderCrevMine(); if (typeof syncCrevMineCount === "function") syncCrevMineCount(); return; }
+        /* レビュー画面（ハブ）が開いていれば、自分のレビューの到着に
+           合わせて「編集する」表示へ切り替える（master44） */
+        var hubRerender = function(){
+          try {
+            var shC = document.getElementById("sheet-creview");
+            if (crevShownCourse && shC && shC.classList.contains("on") && document.getElementById("creview-sec")) rerenderCreviewSection(crevShownCourse);
+          } catch (e) {}
+        };
+        if (!list){ crevRemoteMine = []; var sh0 = document.getElementById("sheet-creview-mine"); if (sh0 && sh0.classList.contains("on")) renderCrevMine(); if (typeof syncCrevMineCount === "function") syncCrevMineCount(); hubRerender(); return; }
         crevRemoteMine = list;
         var sheet = document.getElementById("sheet-creview-mine");
         if (sheet && sheet.classList.contains("on")) renderCrevMine();
         if (typeof syncCrevMineCount === "function") syncCrevMineCount();
+        hubRerender();
       };
       function crevSyncToFirestore(r){
         if (!r || !crevMyUid() || typeof window.__fbSaveReview !== "function") return;
@@ -17227,9 +17291,10 @@ function __splitGrading(rows){
         });
         var wt = sec.querySelector(".crv-write-top");
         if (wt) wt.addEventListener("click", function(){
-          renderCreviewForm();
-          var b2 = document.getElementById("creview-body");
-          if (b2) b2.scrollTop = 0;
+          /* 開いた時点の crvForm は古いことがある（レビューが後から届いた
+             場合）。タップした瞬間に openCreview で解決し直してから
+             フォームを開く（master44） */
+          openCreview(c, "form");
         });
         var qPend = {}, qTimer = null;
         function qNote(txt){
@@ -17317,9 +17382,11 @@ function __splitGrading(rows){
       }
       var crvForm = null;
       function crevTermLabel(c){ return c.term === "autumn" || c.term === "fall" ? "秋学期" : "春学期"; }
-      function openCreview(c, mode){
+      function openCreview(c, mode, mineHint){
         if (!c) return;
-        var mine = crevMineFor(c.code, c.teacher, CREV_YEAR);
+        /* mineHint（「自分のレビュー」一覧から渡された当該レビュー）は
+           年度・教員の表記がカタログとずれていても確実に編集対象にする */
+        var mine = (mineHint && mineHint.code === c.code) ? mineHint : crevMineFor(c.code, c.teacher, CREV_YEAR);
         crvForm = {
           course: c,
           rakutan: mine ? (mine.rakutan || 0) : 0,
@@ -17332,7 +17399,8 @@ function __splitGrading(rows){
           tags: mine ? (mine.tags || []).slice() : [],
           line: mine ? (mine.line || "") : "",
           comment: mine ? (mine.comment || "") : "",
-          editing: !!mine
+          editing: !!mine,
+          mineRef: mine || null
         };
         var ttl = document.getElementById("creview-ttl");
         if (ttl) ttl.textContent = "授業レビュー";
@@ -17489,7 +17557,7 @@ function __splitGrading(rows){
             nen = profile.year ? String(profile.year) + "年" : "";
           }
         } catch (e) {}
-        var mine = crevMineFor(c.code, c.teacher, CREV_YEAR);
+        var mine = (crvForm.mineRef && crvForm.mineRef.code === c.code) ? crvForm.mineRef : crevMineFor(c.code, c.teacher, CREV_YEAR);
         var saved = null;
         if (mine){
           mine.rakutan = crvForm.rakutan; mine.juujitsu = crvForm.juujitsu; mine.osusume = crvForm.osusume;
@@ -19377,7 +19445,7 @@ function __splitGrading(rows){
             }
             if (!c) c = { code: r.code, teacher: r.teacher || "", title: r.code, term: r.term || "" };
             document.getElementById("sheet-creview-mine").classList.remove("on");
-            openCreview(c, "form");
+            openCreview(c, "form", r);
           });
         });
         body.querySelectorAll("[data-crvdel]").forEach(function(b){

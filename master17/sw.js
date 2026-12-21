@@ -5,7 +5,7 @@
    - courses-light.js（約6.6MB）は起動高速化のためプリキャッシュ対象外。
      初回表示時の取得でキャッシュされ、以降は stale-while-revalidate で使う。
    VERSION はビルド時に index.html の MD5 先頭10桁を刻印する。 */
-const VERSION = "3b0542116a";
+const VERSION = "a08f1c4d9e";
 const CACHE_NAME = "kwansei-" + VERSION;
 const PRECACHE = [
   "./",
