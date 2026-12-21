@@ -6860,7 +6860,7 @@ html.app-standalone body{ overscroll-behavior:none; -webkit-touch-callout:none; 
             </div>
             
             <div style="text-align:center;padding:20px 0 8px;font-size:12px;color:#8a8a95"><a href="terms.html" style="color:#8a8a95;text-decoration:none">利用規約</a><span style="margin:0 10px;color:#c9c9d1">|</span><a href="privacy.html" style="color:#8a8a95;text-decoration:none">プライバシーポリシー</a></div>
-            <div id="me-webver" style="text-align:center;font-size:11px;color:#8a8a95;padding:2px 0 12px">Web master45-c41d</div>
+            <div id="me-webver" style="text-align:center;font-size:11px;color:#8a8a95;padding:2px 0 12px">Web master46-13b5</div>
             
           </div>
 
@@ -6910,11 +6910,37 @@ html.app-standalone body{ overscroll-behavior:none; -webkit-touch-callout:none; 
     </div>
 
     <script>window.__ONDEMAND={"21012001":"spring","21013001":"spring","22255700":"autumn","22290001":"spring","22352500":"spring","22353000":"autumn","23102201":"spring","23102202":"spring","23102203":"autumn","23102204":"autumn","23102401":"spring","23102402":"spring","23102403":"autumn","23102404":"autumn","23107401":"autumn","23107402":"autumn","23107601":"spring","23107602":"spring","23107603":"autumn","23107604":"autumn","23107801":"spring","23107802":"spring","23107803":"autumn","23107804":"autumn","23108001":"spring","23108002":"autumn","23108201":"spring","23108202":"autumn","23211601":"autumn","23211602":"autumn","23212001":"spring","23212002":"autumn","23213000":"autumn","23304000":"spring","23319000":"autumn","23321000":"spring","23340000":"autumn","23343000":"spring","23378000":"autumn","23391000":"autumn","23404000":"spring","23405000":"autumn","23418400":"autumn","23434600":"spring","23438200":"autumn","24636002":"autumn","24652102":"autumn","25046012":"spring","25261002":"autumn","25267201":"autumn","25267205":"autumn","25268201":"spring","25268205":"spring","25304102":"autumn","25331302":"spring","25343002":"spring","25346002":"spring","25347002":"autumn","25523800":"autumn","25552702":"autumn","25552800":"spring","25552900":"spring","26006301":"spring","26006302":"spring","26006601":"autumn","26006602":"autumn","28114600":"spring","28117100":"autumn","31009009":"spring","31010009":"autumn","34145000":"spring","34161000":"spring","34236400":"spring","34307000":"autumn","34310000":"autumn","34455300":"autumn","36115100":"spring","36117100":"autumn","37115100":"spring","37117100":"autumn","38115100":"spring","38117100":"autumn","42950101":"spring","42950102":"autumn","42951201":"spring","42951202":"autumn","42952301":"spring","42952302":"autumn","42952401":"spring","42952402":"autumn","42952501":"spring","42952502":"autumn","42953101":"spring","42953102":"autumn","43100001":"spring","43100002":"autumn","63101000":"autumn","63106000":"spring","75061001":"spring","75061002":"autumn","75062001":"spring","75062002":"autumn","75063001":"spring","75063002":"autumn","75064001":"spring","75064002":"autumn","75065001":"spring","75065002":"autumn","75066001":"spring","75066002":"autumn","820810K7":"autumn","83136000":"autumn","83137000":"spring","93005005":"spring","93005025":"autumn","94111001":"spring","94111002":"autumn","94121003":"both","94141001":"both"};</script>
-<!-- 起動高速化（2026-12-09 実機監査）：Sortable は元は <head> で
-     パースを止めていた。tt-snap-boot より後・本体スクリプトより前の
-     この位置なら、回線が遅くてもスプラッシュとスナップショットが
-     先に描け、本体からの利用順序も変わらない。 -->
-<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js"></script>
+<!-- master46（2026-12-21 実機動画・ビルド32）：Sortable を起動経路から
+     完全に外した。従来はこの位置でも古典スクリプトとしてパースを
+     止めており、ネイティブ版（SW 無し）では毎回 CDN 取得が終わるまで
+     本体スクリプト全体が実行できず、初回描画とスプラッシュ解除が
+     そのまま遅れていた（机上再現：取得を2.5秒遅らせると初回描画も
+     約2.6秒遅れる。measure-boot46 R5）。利用側は全て window.Sortable
+     の有無でガード済みのため、初回描画後に遅延ロードし、完了後に
+     並び替え初期化だけをやり直す（失敗時は並び替えのみ無効）。 -->
+<script>
+window.__ensureSortable = function(cb){
+  if (window.Sortable) { if (cb) { try { cb(); } catch (e) {} } return; }
+  var cbs = window.__sortableCbs || (window.__sortableCbs = []);
+  if (cb) cbs.push(cb);
+  if (window.__sortableLoading) return;
+  window.__sortableLoading = true;
+  var done = function(){
+    window.__sortableLoading = false;
+    var q = window.__sortableCbs || []; window.__sortableCbs = [];
+    q.forEach(function(f){ try { f(); } catch (e) {} });
+  };
+  var start = function(){
+    if (typeof window.__loadScriptOnce === "function") {
+      window.__loadScriptOnce("https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js").then(done, done);
+    } else { window.__sortableLoading = false; }
+  };
+  /* __loadScriptOnce は直後のスクリプトで定義されるため、実際の
+     ロード開始は DOMContentLoaded 以降に寄せる（初回描画後）。 */
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
+  else start();
+};
+</script>
 <script>
 /* 起動構造化（2026-12-10 step2）：遅延スクリプトの共通ローダー。
    src ごとに Promise を1つだけ持ち、失敗時はキャッシュを消して
@@ -16348,6 +16374,15 @@ function __splitGrading(rows){
       var drawerNavMain = document.getElementById("drawer-nav-main");
       initDrawerSortable(drawerNavMain, function(){ syncTabbarToDrawer(drawerNavMain); syncTabOrderList(); });
       initDrawerSortable(document.getElementById("drawer-nav-sub"), null);
+      /* master46：Sortable 遅延ロード完了後に並び替えを有効化する
+         （起動時に読み込まれていた場合は initDrawerSortable 済みで、
+         この登録自体が走らない） */
+      if (!window.Sortable && typeof window.__ensureSortable === "function") {
+        window.__ensureSortable(function(){
+          initDrawerSortable(drawerNavMain, function(){ syncTabbarToDrawer(drawerNavMain); syncTabOrderList(); });
+          initDrawerSortable(document.getElementById("drawer-nav-sub"), null);
+        });
+      }
       /* ---------- タブの並び替え（マイページ設定） ----------
          設定カードの6行も同じ順序データ（#drawer-nav-main の DOM 順）を
          共有する。ここで並び替えたらドロワーと下部タブバーへ即反映し、
@@ -16370,7 +16405,9 @@ function __splitGrading(rows){
         });
         syncTabbarToDrawer(drawerNavMain);
       }
-      if (tabOrderList && window.Sortable){
+      function initTabOrderSortable(){
+        if (!tabOrderList || !window.Sortable || tabOrderList.__sortableInit) return;
+        tabOrderList.__sortableInit = true;
         window.Sortable.create(tabOrderList, {
           animation: 180,
           delay: 200,
@@ -16387,6 +16424,11 @@ function __splitGrading(rows){
             applyTabOrderFromSettings();
           }
         });
+      }
+      initTabOrderSortable();
+      /* master46：Sortable 遅延ロード完了後に有効化する */
+      if (!window.Sortable && typeof window.__ensureSortable === "function") {
+        window.__ensureSortable(function(){ initTabOrderSortable(); });
       }
       /* swipe: left edge -> open, left swipe (while open) -> close; the panel follows the finger */
       var swStartX = 0, swStartY = 0, swMode = null, swPos = 0;
@@ -16661,6 +16703,36 @@ function __splitGrading(rows){
       var __fsUid = null;
       window.__fsUid = null;
       function __fsKey(){ return __fsUid ? __LS_KEY + "::" + __fsUid : __LS_KEY; }
+      /* master46（2026-12-21 実機動画・ビルド32）：起動時のアカウント
+         先行解決。従来は認証が解決するまで保存先がゲストキーだったため、
+         初回描画（この後の __persistRestore）がゲスト時代の残留状態を
+         描き、認証解決時の __fsSetAccount が本人のアカウント別状態で
+         上書きして「時間割が出てから消える／変わる」が毎回起きていた
+         （master45 の空 pull ガードは pull 経路しか見ておらず無力）。
+         tt-snap-boot と同じ根拠（前回ログインの uid マーカー、無ければ
+         SDK 永続化の走査）で、アカウント別 fullstate が実際に存在する
+         場合に限り、そのアカウントを起動時の保存先として先行解決する。
+         初回描画は「最後にログインした本人の状態」だけになり、ゲストや
+         他人の状態が最初に出ることはなくなる。認証側の確定は
+         __fsSetAccount の初回呼び出しで従来どおり行われる（下記）。 */
+      var __fsBootUid = null;
+      try {
+        var __bootMk = null;
+        try { __bootMk = localStorage.getItem("kwansei-mikata-auth-uid-v1") || null; } catch (e) { __bootMk = null; }
+        if (!__bootMk) {
+          for (var __bmi = 0; __bmi < localStorage.length; __bmi++){
+            var __bmk = localStorage.key(__bmi);
+            if (__bmk && __bmk.indexOf("firebase:authUser:") === 0){
+              try { var __bmu = JSON.parse(localStorage.getItem(__bmk) || "{}"); if (__bmu && __bmu.uid) { __bootMk = __bmu.uid; break; } } catch (e) {}
+            }
+          }
+        }
+        if (__bootMk) {
+          var __bootFs = null;
+          try { __bootFs = JSON.parse(localStorage.getItem(__LS_KEY + "::" + __bootMk) || "null"); } catch (e) { __bootFs = null; }
+          if (__bootFs && __bootFs.v === 1) { __fsUid = __bootMk; window.__fsUid = __bootMk; __fsBootUid = __bootMk; }
+        }
+      } catch (e) {}
       var __defOv = {};
       var __currentOv = {}; /* 直近に復元した ov（light 到着時の再適用用） */
       var __pendingOv = {}; /* 実体が未到着の科目の ov（保存時に引き継ぐ） */
@@ -19859,7 +19931,14 @@ function __splitGrading(rows){
            アカウントの状態が残らないようにする */
       window.__fsSetAccount = function(uid){
         uid = uid || null;
-        if (uid === __fsUid) return;
+        /* master46：起動時にマーカーで先行解決したアカウントと同一の
+           確定が来た場合は、初回だけ従来の切替処理をそのまま通す
+           （対象キーは同一なので __save→復元は同じ状態の再読込で冪等。
+           regplan のアカウント切替・再描画・通知同期などの副作用を
+           欠かさないために必要）。確定済みの後の同一 uid 呼び出しは
+           従来どおり即戻る。 */
+        if (uid === __fsUid && !__fsBootUid) return;
+        __fsBootUid = null;
         /* アカウントが替わるので、共有の公開ガードを未取り込みに戻す
            （次のアカウントの取り込みが終わるまで公開しない） */
         try { if (typeof window.__shareResetHydrated === "function") window.__shareResetHydrated(); } catch (e) {}
@@ -19990,7 +20069,12 @@ function __splitGrading(rows){
              本人が科目を消す操作はこの関数を通らないため影響しない。
              savedAt だけはクラウド側へ進める（同じ空文書を毎回引き直す
              無駄を避ける）。この後の送信（__stateRequestPush）で端末の
-             状態がクラウドへ送られ、空文書は自己修復される。 */
+             状態がクラウドへ送られ、空文書は自己修復される。
+             master46 追補：配置の数え方から inTT フォールバックを外した。
+             inTT だけあって配置（placed）が無い状態は、取り込むと
+             グリッドが空になり、light 統合後も復旧しないことを机上で
+             確認した（measure-boot46 R3）。「描画される科目がゼロに
+             なる取り込み」は inTT の有無によらず塞ぐ。 */
           try {
             var __placedCountOf = function(fsObj){
               if (!fsObj) return 0;
@@ -20003,7 +20087,6 @@ function __splitGrading(rows){
                   else if (v) n += 1;
                 });
               }
-              if (n === 0 && Array.isArray(fsObj.inTT)) n = fsObj.inTT.length;
               return n;
             };
             if (__placedCountOf(d) === 0 && __placedCountOf(cur) > 0){
@@ -20139,9 +20222,9 @@ function __splitGrading(rows){
       setInterval(__save, 800);
       window.addEventListener("pagehide", __save);
       document.addEventListener("visibilitychange", function(){ if (document.visibilityState === "hidden") __save(); });
-      renderTT(); if (window.__bootMark) window.__bootMark("firstRender"); renderNextStrip(); applyTheme(currentTheme); renderThemePicker();
+      renderTT(); if (window.__bootMark) window.__bootMark("firstRender"); window.__ttFirstRenderDone = true; renderNextStrip(); applyTheme(currentTheme); renderThemePicker();
       /* 起動高速化（2026-12-09）：画面外ビューの初期描画は時間割の後へ回す（各ビューは表示時にも再描画される） */
-      setTimeout(function(){ try { renderFacFilter(); } catch (e) {} try { renderSyl(); } catch (e) {} try { renderCal(); } catch (e) {} try { renderTwin(); } catch (e) {} try { renderMonth(); } catch (e) {} try { renderTasks(); } catch (e) {} try { renderProfileCard(); } catch (e) {} }, 60);
+      setTimeout(function(){ try { renderFacFilter(); } catch (e) {} try { renderSyl(); } catch (e) {} try { renderCal(); } catch (e) {} try { renderTwin(); } catch (e) {} try { renderMonth(); } catch (e) {} try { renderTasks(); } catch (e) {} try { renderProfileCard(); } catch (e) {} try { if (window.__ensureSortable) window.__ensureSortable(); } catch (e) {} }, 60);
       if (window.__splashDone) window.__splashDone();
       renderGeoChip(); renderGeoSettings();
       geoBootCheck();
@@ -22875,8 +22958,12 @@ html, body{ overflow-x:hidden !important; }
     try { return document.querySelectorAll('#tt-grid .cell.course').length > 0; } catch (e) { return false; }
   }
   var iv = setInterval(function() {
+    /* master46 追補：master45 の paintedLocal は「科目が1つ以上描けた」
+       場合しか解除せず、時間割が空のアカウントでは結局 pull/上限待ち
+       だった。master46 で初回描画は先行解決した本人の状態そのものに
+       なったため、初回描画の完了（__ttFirstRenderDone）でも解除する。 */
     var ready = window.__ttBootHold
-      ? (paintedLocal() || (window.__syncPullDone === true && window.__lightMerged) || window.__fbAccount === null || Date.now() - t0 > 3500)
+      ? (paintedLocal() || window.__ttFirstRenderDone === true || (window.__syncPullDone === true && window.__lightMerged) || window.__fbAccount === null || Date.now() - t0 > 3500)
       : (typeof window.__fbAccount !== 'undefined' || Date.now() - t0 > 1200);
     if (ready){
       clearInterval(iv);
