@@ -12,9 +12,18 @@ const config: CapacitorConfig = {
       // Web 側の確定描画後に Web コードが hide() する（保持方式）。
       // 自動で消すとイラスト→単色画面→時間割の隙間ができるため false。
       launchAutoHide: false,
-      launchShowDuration: 0,
-      // master43：上智の設定と同一形に揃える。保持中の背景色をテーマ色に
-      // 固定し、スピナーを出さない（無いと保持の継ぎ目で素地が見える）。
+      // master47：launchShowDuration は絶対に 0 にしないこと。
+      // @capacitor/splash-screen iOS の showOnLaunch は
+      // launchShowDuration == 0 のとき showSplash を呼ばずに return
+      // するため、0 だとプラグイン保持そのものが無効になり、iOS が
+      // 起動イラストを落とした瞬間から Web の初回描画まで素地の
+      // WebView（backgroundColor の単色）が露出する（実機：イラスト
+      // →真っ青→イラスト、2026-12-21 ビルド33）。既定値 500 のまま
+      // にすれば保持が有効になり、launchAutoHide:false なので 500ms
+      // は表示下限ではなく Web の hide() まで保持される（上智
+      // round47 と同形・同実機症状の修正）。master43 で 0 を入れた
+      // のがこの欠陥の混入経路。
+      // 保持中の背景色をテーマ色に固定し、スピナーを出さない。
       backgroundColor: '#002D72',
       showSpinner: false,
     },
