@@ -6860,7 +6860,7 @@ html.app-standalone body{ overscroll-behavior:none; -webkit-touch-callout:none; 
             </div>
             
             <div style="text-align:center;padding:20px 0 8px;font-size:12px;color:#8a8a95"><a href="terms.html" style="color:#8a8a95;text-decoration:none">利用規約</a><span style="margin:0 10px;color:#c9c9d1">|</span><a href="privacy.html" style="color:#8a8a95;text-decoration:none">プライバシーポリシー</a></div>
-            <div id="me-webver" style="text-align:center;font-size:11px;color:#8a8a95;padding:2px 0 12px">Web master44-b818</div>
+            <div id="me-webver" style="text-align:center;font-size:11px;color:#8a8a95;padding:2px 0 12px">Web master45-c41d</div>
             
           </div>
 
@@ -19982,6 +19982,37 @@ function __splitGrading(rows){
              この端末の現物を保持する（クラウドのペイロードには含まれない） */
           var cur = null;
           try { var raw = localStorage.getItem(__fsKey()); if (raw) cur = JSON.parse(raw); } catch (e) {}
+          /* master45 空 pull ガード（2026-12-21 実機動画：起動直後に
+             時間割が出た直後、配置ゼロのクラウド状態が updatedAt の
+             新しさだけで取り込まれ、表示も端末保存も空に上書きされた）。
+             取り込む側の配置がゼロで、端末の現物に配置がある場合は
+             取り込まない（状態は書き換えず、再描画もしない）。アプリ内で
+             本人が科目を消す操作はこの関数を通らないため影響しない。
+             savedAt だけはクラウド側へ進める（同じ空文書を毎回引き直す
+             無駄を避ける）。この後の送信（__stateRequestPush）で端末の
+             状態がクラウドへ送られ、空文書は自己修復される。 */
+          try {
+            var __placedCountOf = function(fsObj){
+              if (!fsObj) return 0;
+              var n = 0, pl = fsObj.placed;
+              if (pl && typeof pl === "object"){
+                Object.keys(pl).forEach(function(k){
+                  var v = pl[k];
+                  if (Array.isArray(v)) n += v.length;
+                  else if (v && typeof v === "object") Object.keys(v).forEach(function(k2){ var w = v[k2]; n += Array.isArray(w) ? w.length : (w ? 1 : 0); });
+                  else if (v) n += 1;
+                });
+              }
+              if (n === 0 && Array.isArray(fsObj.inTT)) n = fsObj.inTT.length;
+              return n;
+            };
+            if (__placedCountOf(d) === 0 && __placedCountOf(cur) > 0){
+              window.__syncEmptyPullGuarded = true;
+              try { window.__bootDiagImport = { guarded: "empty-pull", local: __placedCountOf(cur), updatedAt: updatedAt || 0 }; } catch (e) {}
+              if (typeof updatedAt === "number" && updatedAt > __syncGetSavedAt()) __syncSetSavedAt(updatedAt);
+              return false;
+            }
+          } catch (e) {}
           /* 出欠記録だけはスナップショット全体の最終書き込み勝ちにせず、レコード単位でマージする */
           try {
             if (typeof mergeAttRecs === "function"){
@@ -22835,9 +22866,17 @@ html, body{ overflow-x:hidden !important; }
   if (window.__ttBootHold && typeof window.__ensureLight === 'function') {
     try { window.__ensureLight().catch(function(){}); } catch (e) {}
   }
+  /* master45（2026-12-21 実機動画：スプラッシュが約4秒保持され、
+     その間ずっと裏で時間割は描けていた）：端末内の状態（スナップ
+     ショット／ローカル保存）で時間割が描けた起動では、pull や
+     カタログ統合の完了を待たずに初回描画の時点で解除する。
+     描ける物が無い起動（初回・空の時間割）は従来どおり確定待ち。 */
+  function paintedLocal(){
+    try { return document.querySelectorAll('#tt-grid .cell.course').length > 0; } catch (e) { return false; }
+  }
   var iv = setInterval(function() {
     var ready = window.__ttBootHold
-      ? ((window.__syncPullDone === true && window.__lightMerged) || window.__fbAccount === null || Date.now() - t0 > 3500)
+      ? (paintedLocal() || (window.__syncPullDone === true && window.__lightMerged) || window.__fbAccount === null || Date.now() - t0 > 3500)
       : (typeof window.__fbAccount !== 'undefined' || Date.now() - t0 > 1200);
     if (ready){
       clearInterval(iv);
