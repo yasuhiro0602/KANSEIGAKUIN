@@ -5239,6 +5239,73 @@ html.app-standalone body{ overscroll-behavior:none; -webkit-touch-callout:none; 
                 }
               } catch(e){}
             }
+            /* master48：口コミタブの母集団をサーバー正本に揃える。
+               従来はタブを開いた本人が取り込んだ分（アカウント別キャッシュ＋
+               詳細を開いた科目＋自分の投稿）だけで一覧・件数を作っていたため、
+               件数がアカウントごとにバラバラで、別アカウントでは0件になった。
+               タブ表示時とログイン確定時に全レビューを取得し、ストアを
+               サーバー内容で置き換える（キャッシュは初回表示の即時表示用に残す）。
+               ブロック中ユーザーの除外は ingest と同じ条件を適用する。
+               端末だけにある未同期の自投稿 (local_) は、サーバー側に自分の
+               レビューが届いている科目を除いて保持する。 */
+            var tabBulkTs = 0, tabBulkBusy = false;
+            window.__fbSetReviewsForTab = function(list){
+              tabBulkBusy = false;
+              /* 取得失敗 (null) ではスロットルを残さない（次にタブを開いたら
+                 すぐ再試行できるように）。成功時だけ30秒スロットルが効く */
+              if (!list){ tabBulkTs = 0; return; }
+              var myUid=(window.__fbAccount && window.__fbAccount.uid) || '';
+              var serverMineCodes={};
+              list.forEach(function(rv){ if (rv && myUid && rv.uid===myUid) serverMineCodes[rv.code]=1; });
+              var keepLocal=[];
+              Object.keys(realByCode).forEach(function(code){
+                if (serverMineCodes[code]) return;
+                (realByCode[code].reviews||[]).forEach(function(x){ if (x.id && x.id.indexOf('local_')===0) keepLocal.push({code:code, teacher:realByCode[code].teacher||'', item:x}); });
+              });
+              var next={};
+              list.forEach(function(rv){
+                if (!rv || !rv.code) return;
+                if (rv.uid && typeof window.__isBlockedUid === 'function' && window.__isBlockedUid(rv.uid)) return;
+                var store=next[rv.code] || (next[rv.code]={teacher:rv.teacher||'', reviews:[]});
+                if (rv.teacher) store.teacher=rv.teacher;
+                var mine=!!(myUid && rv.uid===myUid) || !!rv.mine;
+                store.reviews.push({ id: rv.id || (rv.uid+'_'+rv.ts), j:rv.juujitsu||0, r:rv.rakutan||0, f:rv.failRisk||0, t:rv.testDiff||0, att:rv.attendance||'',
+                  text:(rv.line||'')+((rv.line&&rv.comment)?' ':'')+(rv.comment||''), meta:metaOf(rv, mine), ts:rv.ts||0, full:rv });
+              });
+              keepLocal.forEach(function(k){
+                var store=next[k.code] || (next[k.code]={teacher:k.teacher, reviews:[]});
+                store.reviews.push(k.item);
+              });
+              realByCode=next;
+              saveCache(); rebuild(); renderAll();
+            };
+            function loadAllFromServer(){
+              if (!window.__fbAccount) return;
+              if (typeof window.__fbLoadAllReviewsForTab !== 'function') return;
+              var now=Date.now();
+              if (tabBulkBusy || now - tabBulkTs < 30000) return;
+              tabBulkBusy = true; tabBulkTs = now;
+              setTimeout(function(){ tabBulkBusy = false; }, 15000);
+              try { window.__fbLoadAllReviewsForTab(); } catch(e){ tabBulkBusy = false; }
+            }
+            /* master48：タブを開いた時の取得トリガー。従来この IIFE 内の
+               querySelectorAll('[data-view="view-review"]') への直接登録は、
+               実行時点でタブバー・ドロワーが未解析のため1件も付いておらず
+               （実測で確認）、クリックでは再取得が走らなかった。
+               委譲＋画面表示の監視で、どの入口から開いても取得する。 */
+            document.addEventListener('click', function(e){
+              var t=e.target;
+              var b=(t && t.closest) ? t.closest('[data-view="view-review"]') : null;
+              if (b) setTimeout(loadAllFromServer, 300);
+            });
+            try {
+              var revViewEl=document.getElementById('view-review');
+              if (revViewEl && window.MutationObserver){
+                new MutationObserver(function(){
+                  if (revViewEl.classList.contains('on')) loadAllFromServer();
+                }).observe(revViewEl, { attributes:true, attributeFilter:['class'] });
+              }
+            } catch(e){}
             /* Guideline 1.2 対策：ブロックした瞬間に、取り込み済みの
                そのユーザーのレビューをこのタブのストアからも除去する。
                本体側の __applyBlockedChange から呼ばれる。 */
@@ -5324,7 +5391,7 @@ html.app-standalone body{ overscroll-behavior:none; -webkit-touch-callout:none; 
                 return false;
               });
             }
-            var iv=setInterval(function(){ if (installWrap()){ clearInterval(iv); setTimeout(refreshMine, 2500); } }, 600);
+            var iv=setInterval(function(){ if (installWrap()){ clearInterval(iv); setTimeout(refreshMine, 2500); setTimeout(loadAllFromServer, 2500); } }, 600);
             var ivAcct=setInterval(function(){
               var a=window.__fbAccount;
               var uid=(a && a.uid) || '';
@@ -5333,12 +5400,12 @@ html.app-standalone body{ overscroll-behavior:none; -webkit-touch-callout:none; 
                 realByCode={}; loadedCodes={};
                 try{ var cache2=JSON.parse(localStorage.getItem(cacheKey())||'{}'); Object.keys(cache2).forEach(function(k){ if(cache2[k] && cache2[k].reviews) realByCode[k]=cache2[k]; }); }catch(e){}
                 rebuild(); renderAll();
-                if (uid){ refreshMine(); loadAllListed(); }
+                if (uid){ refreshMine(); loadAllListed(); loadAllFromServer(); }
               }
             }, 1200);
             setTimeout(function(){ clearInterval(ivAcct); }, 90000);
             document.addEventListener('visibilitychange', function(){ if (!document.hidden) refreshMine(); });
-            document.querySelectorAll('[data-view="view-review"]').forEach(function(b){ b.addEventListener('click', function(){ setTimeout(function(){ refreshMine(); loadAllListed(); }, 300); }); });
+            document.querySelectorAll('[data-view="view-review"]').forEach(function(b){ b.addEventListener('click', function(){ setTimeout(function(){ refreshMine(); loadAllListed(); loadAllFromServer(); }, 300); }); });
             document.getElementById('rev-gate-btn').addEventListener('click', goLogin);
             document.getElementById('rev-cta').addEventListener('click', function(){
               buildPicker();
@@ -6860,7 +6927,7 @@ html.app-standalone body{ overscroll-behavior:none; -webkit-touch-callout:none; 
             </div>
             
             <div style="text-align:center;padding:20px 0 8px;font-size:12px;color:#8a8a95"><a href="terms.html" style="color:#8a8a95;text-decoration:none">利用規約</a><span style="margin:0 10px;color:#c9c9d1">|</span><a href="privacy.html" style="color:#8a8a95;text-decoration:none">プライバシーポリシー</a></div>
-            <div id="me-webver" style="text-align:center;font-size:11px;color:#8a8a95;padding:2px 0 12px">Web master47-58b5</div>
+            <div id="me-webver" style="text-align:center;font-size:11px;color:#8a8a95;padding:2px 0 12px">Web master49-867e</div>
             
           </div>
 
@@ -17064,7 +17131,10 @@ function __splitGrading(rows){
       window.__fbSetReviews = function(code, teacher, list){
         var k = crevKey(code, teacher);
         crevRemoteLoading[k] = false;
-        crevRemoteTs[k] = Date.now();
+        /* master48：取得失敗 (null) のときは鮮度スタンプを押さない。
+           押すと60秒間、自分の分だけの表示が「取得済み」として固定され、
+           開き直しても再取得されなかった。 */
+        if (list) crevRemoteTs[k] = Date.now();
         if (list){
           var myUid = crevMyUid();
           list.forEach(function(r){ r.remote = true; if (myUid && r.uid === myUid) r.mine = true; });
@@ -20603,6 +20673,117 @@ html, body{ overflow-x:hidden !important; }
 </script>
     <script defer src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+    <style>
+      #upd-overlay{ position:fixed; inset:0; z-index:4000; background:rgba(10,16,28,.48); display:flex; align-items:center; justify-content:center; padding:24px; }
+      #upd-card{ background:var(--app-card,#fff); border-radius:20px; padding:22px 20px 16px; max-width:340px; width:100%; box-shadow:0 18px 44px rgba(10,16,28,.28); }
+      #upd-title{ font-size:17px; font-weight:800; color:var(--app-ink,#1a1a22); text-align:center; }
+      #upd-body{ font-size:14px; line-height:1.65; color:var(--app-sub,#55555f); margin-top:10px; text-align:center; }
+      #upd-btns{ margin-top:18px; display:flex; flex-direction:column; gap:8px; }
+      #upd-go{ display:block; text-align:center; background:#002D72; color:#fff; font-size:15px; font-weight:800; border-radius:12px; padding:13px 10px; text-decoration:none; border:none; cursor:pointer; }
+      #upd-later{ display:block; text-align:center; background:transparent; color:var(--app-sub,#55555f); font-size:14px; font-weight:600; border-radius:12px; padding:11px 10px; border:none; cursor:pointer; }
+    </style>
+    <script>
+    /* ============ アプリ内アップデート告知 (master49) ============
+       起動後にサーバー側の版数情報 (version.json) と自分の版数を比べ、
+       新しい版があればダイアログを出す。version.json は Web 配信側の
+       静的ファイル（master17/version.json）で、ネイティブ www には
+       同梱しない（sync-www.sh の対象外＝常にサーバーの最新を引く）。
+       - latest: 最新の master 番号。これより古ければ告知を出す
+       - min:    最低バージョン。これ未満は「後で」を出さず必須にする
+                 （通常は 0 = 任意モード）
+       「後で」を押したら同じ版では24時間再表示しない。
+       ログイン・認証・スプラッシュには一切触れない。 */
+    (function(){
+      var UPD_OWN = 49; /* このビルドの master 番号（版を上げるたびに合わせる） */
+      var UPD_INFO_URL = "https://kwansei-no-mikata.sophianlife.workers.dev/version.json";
+      var UPD_STORE_DEFAULT = "https://apps.apple.com/jp/app/id6847263697";
+      var UPD_SNOOZE_KEY = "kwansei-mikata-upd-snooze-v1";
+      var UPD_SNOOZE_MS = 24 * 3600 * 1000;
+      function updHttpPlugin(){
+        try {
+          var cap = window.Capacitor;
+          if (!cap) return null;
+          if (typeof cap.isNativePlatform === "function" && !cap.isNativePlatform()) return null;
+          if (!cap.Plugins || !cap.Plugins.CapacitorHttp) return null;
+          var p = cap.Plugins.CapacitorHttp;
+          if (typeof p.request !== "function") return null;
+          return p;
+        } catch (e) { return null; }
+      }
+      function updFetchInfo(){
+        var url = UPD_INFO_URL + "?ts=" + Date.now();
+        var plugin = updHttpPlugin();
+        if (plugin){
+          return plugin.request({ url: url, method: "GET" }).then(function(r){
+            if (!r || typeof r.status !== "number" || r.status < 200 || r.status >= 300) throw new Error("HTTP");
+            return (typeof r.data === "string") ? JSON.parse(r.data) : r.data;
+          });
+        }
+        return fetch(url, { cache: "no-store", credentials: "omit" }).then(function(r){
+          if (!r.ok) throw new Error("HTTP " + r.status);
+          return r.json();
+        });
+      }
+      function updSnoozed(latest){
+        try {
+          var s = JSON.parse(localStorage.getItem(UPD_SNOOZE_KEY) || "null");
+          return !!(s && s.ver === latest && (Date.now() - (s.ts || 0)) < UPD_SNOOZE_MS);
+        } catch (e) { return false; }
+      }
+      function updSnooze(latest){
+        try { localStorage.setItem(UPD_SNOOZE_KEY, JSON.stringify({ ver: latest, ts: Date.now() })); } catch (e) {}
+      }
+      function updShow(info){
+        var forced = UPD_OWN < (typeof info.min === "number" ? info.min : 0);
+        if (!forced && updSnoozed(info.latest)) return;
+        if (document.getElementById("upd-overlay")) return;
+        var storeUrl = (typeof info.url === "string" && info.url) ? info.url : UPD_STORE_DEFAULT;
+        var ov = document.createElement("div");
+        ov.id = "upd-overlay";
+        var laterHtml = forced ? "" : '<button type="button" id="upd-later">後で</button>';
+        ov.innerHTML = '<div id="upd-card" role="alertdialog" aria-modal="true" aria-labelledby="upd-title" aria-describedby="upd-body">'
+          + '<div id="upd-title">アップデートのお知らせ</div>'
+          + '<div id="upd-body">新しいバージョンがあります。より快適に使うために、アップデートをお願いします。</div>'
+          + '<div id="upd-btns"><a id="upd-go" href="' + storeUrl + '" target="_blank" rel="noopener">アップデートする</a>' + laterHtml + '</div>'
+          + '</div>';
+        document.body.appendChild(ov);
+        function close(){ if (ov.parentNode) ov.parentNode.removeChild(ov); }
+        var go = document.getElementById("upd-go");
+        if (go) go.addEventListener("click", function(e){
+          e.preventDefault();
+          var w = null;
+          try { w = window.open(storeUrl, "_system"); } catch (err) {}
+          if (!w) { try { w = window.open(storeUrl, "_blank"); } catch (err) {} }
+          if (!w) { location.href = storeUrl; return; }
+          if (!forced) close();
+        });
+        var later = document.getElementById("upd-later");
+        if (later) later.addEventListener("click", function(){ updSnooze(info.latest); close(); });
+      }
+      function updCheck(){
+        try {
+          updFetchInfo().then(function(info){
+            if (!info || typeof info.latest !== "number") return;
+            if (UPD_OWN < info.latest) updShow(info);
+          }).catch(function(){ /* 取得できなければ何もしない */ });
+        } catch (e) { /* fetch 自体が無い環境では何もしない */ }
+      }
+      /* 初回描画とスプラッシュ解除を塞がないよう、load の少し後に1回だけ。
+         他のシートが開いている間は譲り、しばらく待っても開いていれば出す。 */
+      function updArm(){
+        var tries = 0;
+        var t = setInterval(function(){
+          tries++;
+          var busy = false;
+          try { busy = !!document.querySelector(".sheet.on"); } catch (e) {}
+          if (!busy || tries >= 6){ clearInterval(t); updCheck(); }
+        }, 1500);
+      }
+      function updStart(){ setTimeout(updArm, 2500); }
+      if (document.readyState === "complete") updStart();
+      else window.addEventListener("load", updStart);
+    })();
+    </script>
     <script type="module">
       /* ============================================================
          Firebase連携 v2（ログイン／プロフィール／本物QR／実検索・友だち保存）
@@ -21710,14 +21891,20 @@ html, body{ overflow-x:hidden !important; }
             const codes = revGroupCodesBw(code, teacher);
             const canonTeacher = revCanonBw(teacher || ((window.__LIGHT || []).find((c) => c.code === code) || {}).teacher, false);
             const byId = {};
+            const allById = {};
             for (const cc of codes) {
               const snap = await getDocs(query(collection(db, "reviews"), where("courseCode", "==", cc), limit(100)));
               snap.forEach((d) => {
                 const r = revMap(d);
+                if (!allById[r.id]) allById[r.id] = r;
                 if (revCanonBw(r.teacher, false) === canonTeacher && !byId[r.id]) byId[r.id] = r;
               });
             }
-            const list = Object.values(byId).sort((a, b) => b.ts - a.ts).slice(0, 200);
+            /* master48：教員表記の正規化で全件落ちた場合は、兄弟コードで
+               取得できた分をそのまま使う（サーバーにあるのに誰にも見えない
+               状態を防ぐ。正規化一致が1件でもあれば従来どおり厳密に絞る） */
+            const srcMap = Object.keys(byId).length ? byId : allById;
+            const list = Object.values(srcMap).sort((a, b) => b.ts - a.ts).slice(0, 200);
             done(list);
           } catch (e) {
             console.warn("レビューの読み込みに失敗しました", e);
@@ -21818,6 +22005,29 @@ html, body{ overflow-x:hidden !important; }
             done(list);
           } catch (e) {
             console.warn("全レビューの読み込みに失敗しました", e);
+            done(null);
+          }
+        };
+
+        /* master48：口コミタブ用に全レビューを本体へ渡す（管理画面用と別系統。
+           タブの母集団をアカウント別キャッシュではなくサーバー正本に揃えるため。
+           orderBy を使うと clientTs を持たないドキュメントが黙って落ちるので
+           管理画面用と同じく並び替えなしで取得し、ts 降順に整える） */
+        window.__fbLoadAllReviewsForTab = async () => {
+          const done = (list) => {
+            if (typeof window.__fbSetReviewsForTab === "function") {
+              try { window.__fbSetReviewsForTab(list); } catch (e) { /* 本体側の失敗を伝播させない */ }
+            }
+          };
+          if (!window.__fbAccount) { done(null); return; }
+          try {
+            const snap = await getDocs(query(collection(db, "reviews"), limit(1000)));
+            const list = [];
+            snap.forEach((d) => list.push(revMap(d)));
+            list.sort((a, b) => b.ts - a.ts);
+            done(list);
+          } catch (e) {
+            console.warn("口コミタブ用全レビューの読み込みに失敗しました", e);
             done(null);
           }
         };
