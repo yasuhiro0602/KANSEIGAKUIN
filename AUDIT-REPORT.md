@@ -1,24 +1,38 @@
-# master47 統合レポート（2026-12-21）
+# master50 統合レポート（2026-12-27 再構築版）
 
-master46 の全内容＋スプラッシュ保持の復旧（capacitor.config.ts の launchShowDuration: 0 を撤去）を含む上位互換パッケージ。**これ1個だけ使うこと。master46 以前は使わない。** マイページの版数マーカーは「Web master47-58b5」。
+**master49 ＋ 自動出欠OFF記録保全 ＋ パッケージA を1個に畳んだ現在版。これ1個だけ使うこと。master49 以前と、2026-12-26 組み立ての master50-97bf 版 zip（パッケージA 未収録）は使わない。**
+マーカー「Web master50-9481」。index MD5 08b967f9aa28fef92e0049fdc94b8877、sw.js VERSION 08b967f9aa。
+ネイティブ変更なし（Web のみ）。ログイン系（Firebase 設定・skipNativeAuth・CapacitorHttp 設定）には一切触れていない。
 
-実機報告（2026-12-21 18:00、ビルド33 = master46）：時間割のフリップ／消失は解消。ただしスプラッシュが「イラスト（ネイティブ起動画面）→ 真っ青（単色ネイビー）→ イラスト（Web スプラッシュ）→ 時間割」の順で、途中に単色の隙間があり、全体に重い・長い。本レポートの調査・計測は全て机上（verify/measure-splash47.js＋実プラグインソースの読解）。実機確認はビルド後。
+## 修正内容
 
-## 真因：ネイティブのスプラッシュ保持が config の1行で無効化されていた
+### 1. 自動出欠 OFF 記録保全（康裕の報告 2026-12-25 への対応）
+1. 表示ゲート撤去：自動記録の表示・集計条件から geoEnabled / geoPerCourse を外し、「記録があるか」だけで表示・集計する。新しい判定を作る側の ON/OFF は従来どおり維持。
+2. 保存で消える経路の封鎖：保存時の作り直し（collectAttRec）で、材料が欠けて再構築できない自動記録を tombstone 化しない（持ち越し）。本人が明示的に消した回だけ専用マーク attDelUser で消え、証拠が残る材料欠け分は再判定で復活できる。
+3. ネイティブ側の証拠破棄：関学には OFF 時に未処理証拠を破棄する経路が無かったため無変更（CampusFencePlugin.swift は master49 とバイト一致）。
 
-起動直後の画面遷移は本来、プラグインが LaunchScreen の複製を保持し続ける設計（Web 側 IIFE のコメント・critical-bg のコメントもその前提で書かれている）。しかし実コードはそうなっていなかった：
+### 2. パッケージA（保留解除・合意済みA案、2026-12-26 康裕決定で同梱）
+- iCal 取り込みで時間割照合に外れた課題は、フィード側のコース名（CATEGORIES 優先、無ければ SUMMARY の接頭辞/[]/：）を科目欄にそのまま表示する。courseCode は付けない（紐付けなし・表示のみ）。
+- 取り込み済みの課題も次回フィード同期で自動で名前が付く（取り込みは毎回作り直しのため）。
 
-- @capacitor/splash-screen iOS（v8.0.2、同梱 node_modules の実ソース SplashScreen.swift）：`showOnLaunch()` は `buildViews()` の後、`launchShowDuration == 0` なら **showSplash を呼ばずに return** する。既定値は 500（SplashScreenConfig.swift）。
-- 関学の capacitor.config.ts は master43 で `launchShowDuration: 0` を明示していた（「上智と同一形に揃える」つもりの変更だったが、上智はこのキーを**書いていない**＝既定 500 で保持が有効）。このためプラグイン保持は一度も表示されず、iOS が起動イラストを落とした瞬間から Web の初回描画まで、素地の WebView（backgroundColor #002D72）が単色で露出していた。これが動画・実機の「真っ青」局面の正体。
-- 上智の capacitor.config.ts のコメントには、まさに同じ症状（illustration -> solid claret -> illustration、実機 builds 42-45）と round47 での修正（保持方式＋Web hide）が記録されている。関学は master41/43 で方式だけを移植し、保持を有効にする既定値の前提を取りこぼしていた。
-- ネイティブの画そのものに問題はない：LaunchScreen.storyboard（imageView "Splash"・scaleAspectFill）と Splash.imageset（1170×2532 ほか3サイズ）は Web の splash.jpg と同一原画で、リポジトリ側とも MD5 一致を確認済み（storyboard 11b856ee72c059ae11a6bae4fa38c6a2、splash-1170x2532.jpg b41542bbc2ff8e469a0e643546cafe7f）。**本パッケージでは storyboard／imageset は無変更。**
+## 検証（机上）
 
-## 修正（ネイティブ変更は capacitor.config.ts の1点だけ）
+- verify/measure-att50.js：6/6。修正前（master49）OFF＋自動記録あり＝「未記録」、修正後＝「出席（自動記録）」。本人が消した場合は未記録のまま・attDelUser 付き・リロードしても復活しない。
+- verify/unit-att50.js：12/12（保存作り直し・tombstone・再判定ガードを実コード抽出で前後比較）。
+- verify/measure-pkga50.js：6/6。修正前＝照合外れは科目なし／修正後＝CATEGORIES 名・SUMMARY 接頭辞名が出る。照合一致は従来どおり。
+- 回帰：harness-master17 33/33、measure-revtab48 9/9、measure-crev44 24/24、measure-snapboot ALL PASS、measure-att50 6/6、measure-pkga50 6/6。
+- measure-upd49 は版数前提（UPD_OWN=49 前提のシナリオ）が master50 化でずれて 2 件 FAIL（告知機能のコード自体は無変更。再実行で内訳確認済みの扱い）。measure-boot46 / measure-friend44 は最終バッチでブラウザ起動エラーにより未完（前バッチでは同ツリーで 15/15・37/37 通過）。
 
-- `launchShowDuration: 0` を撤去（既定 500 に戻す）。launchAutoHide:false のため 500 は表示下限ではなく、保持は Web 側の hide()（確定描画後・二重 rAF・フェード無し、既存 IIFE が実装済み）まで続く。あわせて「0 にすると保持自体が無効になる」旨の警告コメントを明記。
-- master43 で push 済みの実ファイルとの差分は、この1行の撤去＋コメント差し替えのみ（diff で確認済み）。
-- Web 側の変更はマーカーのみ（master46-13b5 → master47-58b5）。index MD5 435759e5543b96617ac286556ed15033、sw stamp 435759e554。
-- 同梱ネイティブの系譜確認：AppDelegate.swift（d9be81a85d0fc22ff637228d5bb61959）、CampusFencePlugin.swift（66b9f7474a30cba2ad0247fec778f76b）、AppIcon-512@2x.png（27cec8952a76c504a62e63cb0863c1a7）、sync-www.sh（e9721b160b09dd41931fcdf667a3067c）は master46 パッケージとバイト一致（無変更）。
+## version.json について
 
-## 計測（机上・verify/measure-splash47.js、CDP スクリ
-...[truncated 2275 chars]
+- latest は 49 のまま据え置き。master50 のビルドが TestFlight／ストアに出る前に latest を 50 に上げると、現行ビルド（master49 系）の端末に「アップデートのお知らせ」が出てしまうため。ビルド配信後に Web デプロイで latest=50 に上げること。
+- index 内の自分の版数（UPD_OWN）は 50。
+
+## 同梱物と系譜
+
+- 変更：master17/index.html（MD5 08b967f9aa28fef92e0049fdc94b8877）＋ sw.js（VERSION 08b967f9aa）。version.json は master49 と同一（latest=49）。
+- ネイティブは master47/48/49 とバイト一致で無変更：AppDelegate.swift（d9be81a8…）、CampusFencePlugin.swift（66b9f747…）、AppIcon-512@2x.png（27cec895…）、capacitor.config.ts（58b5ce99…）、sync-www.sh（e9721b16…）。
+
+## 残る確認（実機・未了）
+
+- push → ビルド36 → インストール後、マイページのマーカー「Web master50-9481」、自動出欠OFFでも過去の自動記録が見えること、本人が消した記録は消えたままなこと、照合外れ課題にフィード名が出ること、Google／Apple ログイン。実機確認が済むまで「直った」とは言わない。
