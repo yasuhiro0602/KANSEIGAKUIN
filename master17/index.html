@@ -6927,7 +6927,7 @@ html.app-standalone body{ overscroll-behavior:none; -webkit-touch-callout:none; 
             </div>
             
             <div style="text-align:center;padding:20px 0 8px;font-size:12px;color:#8a8a95"><a href="terms.html" style="color:#8a8a95;text-decoration:none">利用規約</a><span style="margin:0 10px;color:#c9c9d1">|</span><a href="privacy.html" style="color:#8a8a95;text-decoration:none">プライバシーポリシー</a></div>
-            <div id="me-webver" style="text-align:center;font-size:11px;color:#8a8a95;padding:2px 0 12px">Web master50-9481</div>
+            <div id="me-webver" style="text-align:center;font-size:11px;color:#8a8a95;padding:2px 0 12px">Web master52-260c</div>
             
           </div>
 
@@ -7083,6 +7083,42 @@ window.__loadScriptOnce = function(src){
         return w < 1 ? 1 : w;
       }
       var CUR_WEEK = 8; /* 旧互換のための残置。実際の週判定は curWeekFor(c.term) */
+      /* 授業週（公式学年暦ベース）: 学期開始からの暦週のうち、授業がある週だけを数える。
+         冬季休業（2026-12-24〜2027-01-05）のように丸ごと授業のない週は数えない。
+         学期の授業・試験期間を過ぎた週も数えない（2026年度: 春学期 〜7/30、秋学期 〜1/30）。
+         「N週目」の表示と、経過した開催数の推定に使う。開催そのものの週対応
+         （curIdxFor・今週判定）は暦週ベースの curWeekFor のまま変えない。 */
+      var TERM_CLASS_ENDS = { spring: "2026-07-30", autumn: "2027-01-30" };
+      function classWeekFor(term){
+        var s = TERM_STARTS[term] || TERM_STARTS[TT_TERM];
+        if (!s) return curWeekFor(term);
+        var st = parseDateStr(s); if (!st) return curWeekFor(term);
+        var en = TERM_CLASS_ENDS[term] ? parseDateStr(TERM_CLASS_ENDS[term]) : null;
+        var nw = new Date();
+        var td = new Date(nw.getFullYear(), nw.getMonth(), nw.getDate());
+        var rawW = Math.floor(Math.round((td - st) / 86400000) / 7) + 1;
+        if (rawW < 1) return 1;
+        var count = 0;
+        for (var w = 1; w <= rawW; w++){
+          var ws = new Date(st.getFullYear(), st.getMonth(), st.getDate() + (w - 1) * 7);
+          if (en && ws.getTime() > en.getTime()) break;
+          var has = false;
+          for (var i = 0; i < 7; i++){
+            var d = new Date(ws.getFullYear(), ws.getMonth(), ws.getDate() + i);
+            if (en && d.getTime() > en.getTime()) break;
+            if (isClassDay(d)) { has = true; break; }
+          }
+          if (has) count++;
+        }
+        return count < 1 ? 1 : count;
+      }
+      /* 科目詳細の「N週目」表示: 授業週を、その科目の授業計画の回数で頭打ちにする */
+      function displayWeekFor(c){
+        var w = classWeekFor(c.term);
+        var n = sessionItems(c).length;
+        if (n > 0 && w > n) w = n;
+        return w;
+      }
 
       /* ===== 起動構造化（2026-12-10 step2）: 科目カタログ（courses-light.js）
          は初回描画の経路から外し、遅延ロードする。初回描画に必要なのは
@@ -7441,7 +7477,7 @@ window.__loadScriptOnce = function(src){
         var slots = offeringSlots(c);
         if (!slots.length) return si;               /* オンデマンド等: 計画項目を開催として扱う */
         if (planConf(c) === "rule") return si;      /* 対応が規則として立つ科目は計画回数＝開催数 */
-        return Math.min(curWeekFor(c.term), 16) * slots.length;   /* 未確定: 経過した開催のみ。学期は最大16週として上限を切る（未来や終了後を推測で作らない） */
+        return Math.min(classWeekFor(c.term), 16) * slots.length;   /* 未確定: 経過した開催のみ。休業週を除いた授業週で数える。学期は最大16週として上限を切る（未来や終了後を推測で作らない） */
       }
       /* 関西学院大学 2026年度の全学休講日（大学発行の学年暦で確認済み）。
          祝日は授業実施日が多い（4/29・7/20・10/12・11/23 は授業日）ため、一般の祝日表は使わない。
@@ -10741,7 +10777,7 @@ function __splitGrading(rows){
           '</ul>' +
           courseSchedHTML(c) +
           '<div class="panel"><div class="ph">成績評価</div>'+gradHtml+'</div>' +
-          '<div class="panel"><div class="ph">授業計画 <span class="weekpill">'+curWeekFor(c.term)+'週目</span></div>'+planHtml+
+          '<div class="panel"><div class="ph">授業計画 <span class="weekpill">'+displayWeekFor(c)+'週目</span></div>'+planHtml+
             '<p class="src-note" style="margin-top:8px">関学はフレックス制です（対面12週＋フレックスアワーズ）。回ごとの実施形態は各回の内容を確認してください。</p>' +
             (geoAutos.some(function(d){ return d.code===code; }) ? '<p class="src-note" style="margin-top:10px;line-height:1.75">違ったらその回をタップで修正（本人記録が優先）<br>確定は不要</p>' : '') +
             '<p class="src-note" style="margin-top:8px">この授業は全'+sessionItems(c).length+'回です' + (function(){ var pi = planItems(c); var np = 0, nn = 0; pi.forEach(function(x){ if (x.kind === "p") np++; if (x.kind === "n") nn++; }); var t = ""; if (np) t += "。部の概要" + np + "件"; if (nn) t += (np ? "と" : "。") + "備考" + nn + "件"; if (t) t += "は授業回数に含めていません"; return t; })() + '。進行は休講・補講で前後します。各回をタップすると、その回だけの出欠を記録できます。</p>' + (planConf(c) === 'unresolved' ? '<p class="src-note" style="margin-top:8px">この科目はシラバスの記載形式のため、授業内容と開催回の対応が確定していません。出欠は開催順に記録されます。</p>' : '') + '</div>' +
@@ -11647,7 +11683,10 @@ function __splitGrading(rows){
       (function(){ var t = new Date(); for (var i = 0; i < CAL_MONTHS.length; i++){ if (CAL_MONTHS[i].y === t.getFullYear() && CAL_MONTHS[i].m === t.getMonth()){ calIdx = i; break; } } })();
       /* 2026年度の分類は公式「2026年度学年暦・学事日程（学部・大学院）」と
          履修要覧2026〔ガイド・資料編〕のカレンダーで照合済み（2026-12-01 トリプルチェック）。
-         補講日は春4日＋秋4日の計8日。祝日のうち授業実施日は 4/29・7/20・10/12・11/23 のみ。 */
+         補講日は春4日＋秋4日の計8日。祝日のうち授業実施日は 4/29・7/20・10/12・11/23 のみ。
+         2026-12-29 再照合（公式「2026年度授業日程」KSC版・全学一覧）: 春の授業期間は
+         授業・試験〜7/30＋予備日・追試験〜8/7 まで。以後の 8/8–9/20 は夏季休業として分類する
+         （従来は 8/31 まで授業期間と表示していた誤りを修正）。 */
       var CAL_SPECIAL = {
         "2026-04-03": ["class", "春学期 スタートアップウィーク開始"],
         "2026-05-07": ["off", "休講日（全学休講）"],
@@ -11660,8 +11699,9 @@ function __splitGrading(rows){
         var sp = CAL_SPECIAL[ds];
         if (sp) return sp;
         if (ds >= "2026-12-24" && ds <= "2027-01-05") return ["break", "冬季休業"];
+        if (ds >= "2026-08-08" && ds <= "2026-09-20") return ["break", "夏季休業"];
         if (dow === 0) return ["off", "休講日（日曜）"];
-        if ((ds >= "2026-04-03" && ds <= "2026-08-31") || (ds >= "2026-09-21" && ds <= "2027-01-31")) return ["class", "授業期間（詳細は公式学年暦で確認）"];
+        if ((ds >= "2026-04-03" && ds <= "2026-08-07") || (ds >= "2026-09-21" && ds <= "2027-01-31")) return ["class", "授業期間（詳細は公式学年暦で確認）"];
         return ["off", "授業期間外"];
       }
       function renderCal(){
@@ -20751,7 +20791,7 @@ html, body{ overflow-x:hidden !important; }
        「後で」を押したら同じ版では24時間再表示しない。
        ログイン・認証・スプラッシュには一切触れない。 */
     (function(){
-      var UPD_OWN = 50; /* このビルドの master 番号（版を上げるたびに合わせる） */
+      var UPD_OWN = 52; /* このビルドの master 番号（版を上げるたびに合わせる） */
       var UPD_INFO_URL = "https://kwansei-no-mikata.sophianlife.workers.dev/version.json";
       var UPD_STORE_DEFAULT = "https://apps.apple.com/jp/app/id6847263697";
       var UPD_SNOOZE_KEY = "kwansei-mikata-upd-snooze-v1";
